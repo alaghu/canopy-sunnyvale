@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CANOPY — Sunnyvale, CA (94086)</title>
+  <!-- PWA Manifest & Mobile Web App Meta Tags -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#090d0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CANOPY" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet CSS & JS for real interactive dark-mode maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Editorial Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-obsidian: #090d0a;
+      --bg-card: #111813;
+      --bg-card-elevated: #162019;
+      --text-ivory: #f5f2eb;
+      --text-sage: #94a399;
+      --accent-emerald: #34d399;
+      --accent-gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050705;
+      color: var(--text-ivory);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .desktop-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(52, 211, 153, 0.09), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(251, 191, 36, 0.06), transparent 45%),
+        #050705;
+      z-index: -1;
+    }
+
+    /* Mobile-first shell, centered phone frame on desktop */
+    .phone-frame {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background-color: var(--bg-obsidian);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .phone-frame {
+        width: 393px;
+        height: 852px;
+        max-height: 93vh;
+        border-radius: 44px;
+        border: 1px solid rgba(245, 242, 235, 0.14);
+        box-shadow:
+          0 35px 90px rgba(0, 0, 0, 0.85),
+          0 0 0 6px #0f1511,
+          0 0 0 7px rgba(245, 242, 235, 0.08);
+      }
+    }
+
+    /* Screen transitions */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-obsidian);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.99);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      scrollbar-width: none;
+      z-index: 10;
+    }
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Leaflet Dark Botanical Overrides */
+    .leaflet-container {
+      background: #090d0a !important;
+      font-family: 'Inter', sans-serif !important;
+    }
+    .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%);
+    }
+    .leaflet-control-attribution {
+      background: rgba(9, 13, 10, 0.72) !important;
+      color: rgba(148, 163, 153, 0.65) !important;
+      font-size: 9px !important;
+      padding: 2px 6px !important;
+      border-radius: 6px 0 0 0 !important;
+    }
+    .leaflet-control-attribution a {
+      color: rgba(52, 211, 153, 0.7) !important;
+    }
+    .leaflet-popup-content-wrapper {
+      background: rgba(17, 24, 19, 0.96) !important;
+      color: #f5f2eb !important;
+      border: 1px solid rgba(52, 211, 153, 0.35) !important;
+      border-radius: 14px !important;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+    }
+    .leaflet-popup-tip {
+      background: rgba(17, 24, 19, 0.96) !important;
+    }
+    .leaflet-popup-close-button {
+      color: #94a399 !important;
+    }
+
+    /* Glowing Tree Markers */
+    .tree-dot-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tree-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #34d399;
+      border: 1.5px solid rgba(245, 242, 235, 0.85);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+      transition: transform 0.2s ease;
+    }
+    .tree-dot.assigned {
+      width: 14px;
+      height: 14px;
+      background: #fbbf24;
+      border: 2px solid #f5f2eb;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.95), 0 0 28px rgba(52, 211, 153, 0.6);
+    }
+    .tree-dot.verified {
+      background: #34d399;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 1);
+    }
+    .tree-pulse {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #fbbf24;
+      opacity: 0;
+      animation: markerPulse 2.4s ease-out infinite;
+    }
+    @keyframes markerPulse {
+      0% { transform: scale(0.35); opacity: 0.85; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .user-gps-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f5f2eb;
+      border: 3px solid #090d0a;
+      box-shadow: 0 0 0 2px rgba(245, 242, 235, 0.5), 0 0 18px rgba(245, 242, 235, 0.8);
+    }
+
+    /* Dashed animated polyline in Leaflet SVG */
+    .leaflet-overlay-pane svg path.assigned-line {
+      animation: dashFlow 1.6s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -16; }
+    }
+
+    /* Golden shimmer transition */
+    .shimmer-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(251, 191, 36, 0.3) 50%, rgba(52, 211, 153, 0.24) 60%, transparent 80%);
+      transform: translateX(-120%);
+      pointer-events: none;
+      z-index: 65;
+    }
+    .shimmer-overlay.animate {
+      animation: shimmerSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shimmerSweep {
+      to { transform: translateX(120%); }
+    }
+
+    /* Buttons */
+    .btn-press {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.965);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: #05120c;
+      box-shadow: 0 8px 26px rgba(52, 211, 153, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #d99b18 100%);
+      color: #140f03;
+      box-shadow: 0 8px 24px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* Progress fill */
+    .progress-fill {
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(90deg, #34d399 0%, #fbbf24 100%);
+    }
+
+    /* Flex Card */
+    .flex-card {
+      background:
+        radial-gradient(circle at 82% 14%, rgba(251, 191, 36, 0.16), transparent 50%),
+        radial-gradient(circle at 18% 82%, rgba(52, 211, 153, 0.2), transparent 55%),
+        linear-gradient(165deg, #111813 0%, #090d0a 100%);
+      border: 1px solid rgba(245, 242, 235, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 7, 5, 0.72);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .data-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82%;
+      background: #111813;
+      border-top: 1px solid rgba(245, 242, 235, 0.16);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 20px 26px;
+      transform: translateY(105%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.75);
+    }
+    .data-drawer.open {
+      transform: translateY(0);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(17, 24, 19, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--text-ivory);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 80;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-backdrop"></div>
+
+  <div class="phone-frame" id="phoneFrame">
+    <!-- Confetti / Leaf Particle Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Shimmer Sweep Overlay -->
+    <div class="shimmer-overlay" id="shimmerOverlay"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Persistent Floating Top Header -->
+    <header class="absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-4 pt-4 pb-2 pointer-events-none">
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="backBtn" onclick="goBack()" class="hidden w-8 h-8 rounded-full bg-[#111813]/85 border border-white/15 backdrop-blur-md items-center justify-center text-[#f5f2eb] btn-press" aria-label="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <div class="px-3 py-1.5 rounded-full bg-[#111813]/85 border border-white/12 backdrop-blur-md flex items-center gap-1.5 shadow-lg">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399]"></span>
+          <span class="text-[11px] font-semibold tracking-[0.18em] text-[#f5f2eb] uppercase">CANOPY</span>
+          <span class="text-[10px] text-[#94a399] font-medium">· 94086</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button onclick="openDataDrawer()" class="px-2.5 py-1.5 rounded-full bg-[#111813]/85 border border-[#fbbf24]/35 backdrop-blur-md text-[10.5px] font-semibold text-[#fbbf24] flex items-center gap-1.5 btn-press shadow-lg">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24]"></span>
+          <span id="dataBadgeLabel">Mock (18)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         SCREEN 1: INSTANT ANOINTING (FULL-SCREEN MAP)
+    =========================================== -->
+    <section id="screen1" class="screen active">
+      <!-- Real Interactive Dark-Mode Leaflet Map -->
+      <div id="sunnyvaleMap" class="absolute inset-0 w-full h-full z-0"></div>
+
+      <!-- Subtle top/bottom vignette for legibility -->
+      <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#090d0a]/90 to-transparent pointer-events-none z-10"></div>
+      <div class="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#090d0a] via-[#090d0a]/80 to-transparent pointer-events-none z-10"></div>
+
+      <!-- Floating GPS Button -->
+      <button onclick="useMyGPS()" id="gpsBtn" class="absolute right-4 bottom-[274px] z-20 px-3 py-2 rounded-full bg-[#111813]/90 border border-white/15 backdrop-blur-md text-[11.5px] font-medium text-[#f5f2eb] flex items-center gap-1.5 btn-press shadow-xl">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+        </svg>
+        <span id="gpsBtnText">Use My GPS</span>
+      </button>
+
+      <!-- Bottom Glass Card -->
+      <div class="mt-auto relative z-20 px-4 pb-6 pt-2">
+        <div class="rounded-[28px] p-5 bg-[#111813]/88 backdrop-blur-xl border border-white/14 shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#34d399]/14 border border-[#34d399]/30 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#34d399]">
+              Heritage District
+            </span>
+            <span class="text-[11px] text-[#94a399]">Tap any tree dot</span>
+          </div>
+
+          <h1 class="font-serif-editorial text-[26px] leading-[1.12] font-semibold text-[#f5f2eb]">
+            Your block just assigned you a squad.
+          </h1>
+
+          <p id="assignedSummaryText" class="text-[13.5px] leading-relaxed text-[#94a399]">
+            You are now the Guardian of <span class="text-[#f5f2eb] font-medium">3 trees</span> near S. Murphy Ave.
+          </p>
+
+          <button onclick="claimCanopy()" class="mt-1 w-full py-3.5 rounded-full font-semibold text-[15px] tracking-wide btn-emerald btn-press flex items-center justify-center gap-2">
+            <span>Claim My Canopy</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: THE TICKING DASHBOARD
+    =========================================== -->
+    <section id="screen2" class="screen pt-16 px-4 pb-6 gap-3.5">
+      <!-- Location Pill Row -->
+      <div class="flex items-center justify-between px-1 shrink-0">
+        <span class="px-3 py-1 rounded-full bg-[#111813] border border-white/10 text-[11px] font-medium text-[#94a399]">
+          94086 · Heritage District
+        </span>
+        <button onclick="goToScreen(1)" class="text-[11.5px] font-medium text-[#34d399] hover:underline">
+          View Map
+        </button>
+      </div>
+
+      <!-- Live Ticking CO2 Hero Card -->
+      <div class="rounded-3xl p-5 bg-[#111813] border border-white/10 relative overflow-hidden shrink-0">
+        <div class="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-[#34d399]/10 blur-2xl pointer-events-none"></div>
+
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#34d399] flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse"></span>
+            Live Canopy Impact
+          </span>
+          <span id="squadCountBadge" class="text-[11px] text-[#94a399]">3 trees assigned</span>
+        </div>
+
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="co2Counter" class="font-serif-editorial tabular-nums text-[42px] leading-none font-semibold text-[#f5f2eb] tracking-tight">142.48</span>
+          <span class="text-[13.5px] font-medium text-[#94a399]">lbs CO₂</span>
+        </div>
+        <p class="text-[12px] text-[#94a399] mt-1">absorbed under your watch</p>
+
+        <!-- Stat pills -->
+        <div class="flex flex-wrap gap-2 mt-3.5">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11.5px]">
+            <span class="text-[#34d399]">●</span>
+            <span id="stormwaterStat" class="text-[#f5f2eb] font-medium tabular-nums">840 gal</span>
+            <span class="text-[#94a399]">stormwater</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11.5px]">
+            <span class="text-[#fbbf24]">●</span>
+            <span id="coolingStat" class="text-[#f5f2eb] font-medium tabular-nums">-2.8°F</span>
+            <span class="text-[#94a399]">shade cooling</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rank & Title Bar -->
+      <div class="rounded-2xl p-4 bg-[#111813] border border-white/10 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-[#fbbf24]/15 border border-[#fbbf24]/40 flex items-center justify-center text-[#fbbf24] text-xs font-bold">II</span>
+            <div>
+              <p class="text-[13px] font-semibold text-[#f5f2eb] leading-tight">Rank: Shade Keeper (Lvl 2)</p>
+              <p class="text-[11px] text-[#94a399]"><span id="xpText" class="tabular-nums text-[#fbbf24]">390 / 500 XP</span></p>
+            </div>
+          </div>
+          <span id="rankBadge" class="px-2.5 py-1 rounded-full bg-[#fbbf24]/12 border border-[#fbbf24]/35 text-[#fbbf24] text-[10.5px] font-semibold tracking-wide">
+            Top 6% in 94086
+          </span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+          <div id="rankProgress" class="h-full rounded-full progress-fill" style="width: 78%;"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Tree Action Card (Click header to cycle 3 assigned trees) -->
+      <div class="rounded-3xl p-4.5 bg-[#111813] border border-white/10 flex flex-col gap-3 p-5 shrink-0">
+        <div class="flex items-start justify-between gap-2 cursor-pointer" onclick="cycleActiveTree()" title="Tap to switch tree">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="activeTreeName" class="font-serif-editorial text-[22px] font-semibold text-[#f5f2eb] leading-snug">Murphy Giant</h2>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[#94a399] tabular-nums" id="treeIndexPill">1 / 3</span>
+            </div>
+            <p id="activeTreeMeta" class="text-[12px] text-[#94a399] mt-0.5">Coast Live Oak · S. Murphy Ave · 24" DBH</p>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center text-[#94a399] shrink-0" aria-label="Next tree">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+        </div>
+
+        <div id="activeTreeStatusPill" class="self-start px-2.5 py-1 rounded-full bg-[#fbbf24]/12 border border-[#fbbf24]/30 text-[#fbbf24] text-[10.5px] font-semibold">
+          Surviving 91°F heatwave
+        </div>
+
+        <div class="flex flex-col gap-2 mt-1">
+          <button id="verifyBtn" onclick="confirmThriving()" class="w-full py-3.5 px-4 rounded-2xl bg-[#34d399]/14 hover:bg-[#34d399]/22 border border-[#34d399]/40 text-[#f5f2eb] font-semibold text-[13.5px] btn-press flex items-center justify-center gap-2">
+            <span id="verifyBtnText">✓ Confirm Still Thriving (+50 XP)</span>
+          </button>
+
+          <button id="waterBtn" onclick="requestWatering()" class="w-full py-3 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-[#f5f2eb] font-medium text-[13px] btn-press flex items-center justify-center gap-2">
+            <span id="waterBtnText">💧 Request Neighbor Watering</span>
+          </button>
+        </div>
+        <p class="text-[10.5px] text-center text-[#94a399]/70">Tap tree name above to cycle through your 3 assigned trees</p>
+      </div>
+
+      <!-- Bottom Primary CTA -->
+      <div class="mt-auto pt-1 shrink-0">
+        <button onclick="goToScreen(3)" class="w-full py-3.5 rounded-full font-semibold text-[15px] tracking-wide btn-gold btn-press flex items-center justify-center gap-2">
+          <span>Share My Impact</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 3: 9:16 SHAREABLE FLEX CARD
+    =========================================== -->
+    <section id="screen3" class="screen pt-16 px-4 pb-6 justify-between gap-3.5">
+      <div class="flex-card relative w-full rounded-[30px] p-6 overflow-hidden flex flex-col justify-between min-h-[470px]">
+        <!-- Subtle Topographic Street-Grid Preview SVG -->
+        <svg viewBox="0 0 340 520" class="absolute inset-0 w-full h-full opacity-[0.26] pointer-events-none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke="#34d399" stroke-width="0.9">
+            <line x1="40" y1="0" x2="40" y2="520" stroke-opacity="0.22" />
+            <line x1="115" y1="0" x2="115" y2="520" stroke-opacity="0.32" />
+            <line x1="215" y1="0" x2="215" y2="520" stroke-opacity="0.32" />
+            <line x1="295" y1="0" x2="295" y2="520" stroke-opacity="0.22" />
+            <line x1="0" y1="120" x2="340" y2="120" stroke-opacity="0.28" />
+            <line x1="0" y1="260" x2="340" y2="260" stroke="#fbbf24" stroke-opacity="0.38" />
+            <line x1="0" y1="390" x2="340" y2="390" stroke-opacity="0.28" />
+            <ellipse cx="170" cy="240" rx="120" ry="62" stroke-opacity="0.25" />
+          </g>
+          <circle cx="115" cy="180" r="4.5" fill="#34d399" />
+          <circle cx="215" cy="260" r="5" fill="#fbbf24" />
+          <circle cx="155" cy="340" r="4" fill="#34d399" />
+        </svg>
+
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="text-[10.5px] font-semibold tracking-[0.22em] text-[#f5f2eb]/85 uppercase flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>
+            CANOPY
+          </span>
+          <span class="text-[10.5px] font-semibold tracking-[0.14em] text-[#fbbf24] uppercase">94086 Report</span>
+        </div>
+
+        <div class="relative z-10 text-center my-8">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#94a399] mb-2">Sunnyvale Standing</p>
+          <h2 id="shareRankHeadline" class="font-serif-editorial text-[64px] leading-none font-bold text-[#f5f2eb] tracking-tight drop-shadow-[0_4px_24px_rgba(251,191,36,0.25)]">
+            TOP 6%
+          </h2>
+          <p class="font-serif-editorial italic text-[20px] text-[#34d399] mt-2">Urban Canopy Guardian</p>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-3 gap-2 py-4 border-y border-white/12">
+          <div class="text-center">
+            <p class="font-serif-editorial text-[22px] font-semibold text-[#f5f2eb] leading-none">3</p>
+            <p class="text-[10px] text-[#94a399] mt-1.5 leading-tight">Trees<br/>Guarded</p>
+          </div>
+          <div class="text-center border-x border-white/10 px-1">
+            <p id="shareCo2Stat" class="font-serif-editorial text-[22px] font-semibold text-[#f5f2eb] leading-none tabular-nums">142</p>
+            <p class="text-[10px] text-[#94a399] mt-1.5 leading-tight">lbs CO₂<br/>Offset</p>
+          </div>
+          <div class="text-center">
+            <p class="font-serif-editorial text-[22px] font-semibold text-[#fbbf24] leading-none">91°F</p>
+            <p class="text-[10px] text-[#94a399] mt-1.5 leading-tight">Heatwave<br/>Survived</p>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center justify-between pt-4">
+          <div>
+            <p class="text-[11px] font-medium text-[#f5f2eb]">Guarding Heritage District · Sunnyvale 94086</p>
+            <p class="text-[10px] text-[#94a399] mt-0.5">Since Dec 2026</p>
+          </div>
+          <!-- Mini QR SVG -->
+          <div class="w-10 h-10 rounded-lg bg-[#f5f2eb] p-1 shrink-0">
+            <svg viewBox="0 0 28 28" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" fill="#090d0a">
+              <rect x="1" y="1" width="9" height="9" rx="1.5" fill="none" stroke="#090d0a" stroke-width="2"/>
+              <rect x="4" y="4" width="3" height="3"/>
+              <rect x="18" y="1" width="9" height="9" rx="1.5" fill="none" stroke="#090d0a" stroke-width="2"/>
+              <rect x="21" y="4" width="3" height="3"/>
+              <rect x="1" y="18" width="9" height="9" rx="1.5" fill="none" stroke="#090d0a" stroke-width="2"/>
+              <rect x="4" y="21" width="3" height="3"/>
+              <rect x="13" y="4" width="3" height="3"/>
+              <rect x="13" y="13" width="3" height="3"/>
+              <rect x="19" y="14" width="3" height="3"/>
+              <rect x="14" y="20" width="3" height="3"/>
+              <rect x="22" y="21" width="3" height="3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5 shrink-0">
+        <button id="copyLinkBtn" onclick="copyShareLink()" class="w-full py-3.5 rounded-full font-semibold text-[14.5px] btn-emerald btn-press">
+          Copy Share Link
+        </button>
+        <button onclick="goToScreen(2)" class="w-full py-3 rounded-full bg-[#111813] border border-white/12 text-[#f5f2eb] font-medium text-[13.5px] btn-press">
+          Back to Dashboard
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SWAP / IMPORT REAL TREE DATA DRAWER
+    =========================================== -->
+    <div id="dataBackdrop" class="modal-backdrop" onclick="closeDataDrawer()"></div>
+    <div id="dataDrawer" class="data-drawer" role="dialog" aria-modal="true">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0"></div>
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-serif-editorial text-[20px] font-semibold text-[#f5f2eb]">Swap / Import Real Tree Data</h3>
+        <button onclick="closeDataDrawer()" class="text-[#94a399] hover:text-[#f5f2eb] text-sm px-2 py-1">Close</button>
+      </div>
+      <p class="text-[12px] text-[#94a399] leading-relaxed mb-3">
+        Currently showing <span id="drawerCountLabel" class="text-[#fbbf24] font-semibold">Mock Data (18 trees)</span> along real Sunnyvale Heritage District streets. Paste a <strong class="text-[#f5f2eb]">GeoJSON FeatureCollection</strong> or <strong class="text-[#f5f2eb]">CSV</strong> (<code class="text-[11px] text-[#34d399]">name,species,street,lat,lng,dbh_in</code>) below to overlay it live.
+      </p>
+
+      <textarea id="importTextarea" rows="5" placeholder='{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"City Oak #1","species":"Coast Live Oak","street":"S. Murphy Ave","dbh_in":26},"geometry":{"type":"Point","coordinates":[-122.0301,37.3768]}}]}' class="w-full rounded-2xl bg-[#090d0a] border border-white/15 p-3 text-[11.5px] text-[#f5f2eb] font-mono focus:outline-none focus:border-[#34d399] resize-none mb-3"></textarea>
+
+      <div class="flex gap-2">
+        <button onclick="importCustomData()" class="flex-1 py-3 rounded-full btn-emerald font-semibold text-[13px] btn-press">
+          Apply to Map
+        </button>
+        <button onclick="resetToMockData()" class="px-4 py-3 rounded-full bg-white/[0.06] border border-white/12 text-[#f5f2eb] font-medium text-[12.5px] btn-press">
+          Reset Mock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TODO: Swap with official City of Sunnyvale Street Tree Inventory GeoJSON/CSV
+    // Placeholder mock data placed realistically along real Heritage District streets
+    // =========================================================================
+    const SUNNYVALE_TREES_DEFAULT = [
+      { id: "SVL-01", name: "Murphy Giant", species: "Coast Live Oak", street: "S. Murphy Ave", lat: 37.3769, lng: -122.0301, dbh_in: 28, co2_lbs_yr: 56.4, stormwater_gal_yr: 340, cooling_f: 1.1, status: "Surviving 91°F heatwave", verified: false },
+      { id: "SVL-02", name: "Washington Canopy", species: "London Plane", street: "W. Washington Ave", lat: 37.3765, lng: -122.0306, dbh_in: 24, co2_lbs_yr: 48.2, stormwater_gal_yr: 295, cooling_f: 0.9, status: "Healthy canopy shade", verified: false },
+      { id: "SVL-03", name: "Heritage Magnolia", species: "Southern Magnolia", street: "S. Murphy Ave", lat: 37.3774, lng: -122.0299, dbh_in: 19, co2_lbs_yr: 37.9, stormwater_gal_yr: 205, cooling_f: 0.8, status: "Blooming · Needs light check", verified: false },
+      { id: "SVL-04", name: "Evelyn Sentinel", species: "Chinese Pistache", street: "W. Evelyn Ave", lat: 37.3782, lng: -122.0312, dbh_in: 16, co2_lbs_yr: 31.5, stormwater_gal_yr: 180, cooling_f: 0.6, status: "Autumn color starting", verified: false },
+      { id: "SVL-05", name: "East Evelyn Elm", species: "Valley Oak", street: "E. Evelyn Ave", lat: 37.3779, lng: -122.0285, dbh_in: 30, co2_lbs_yr: 62.1, stormwater_gal_yr: 390, cooling_f: 1.2, status: "Peak shade coverage", verified: false },
+      { id: "SVL-06", name: "Mathilda Elder", species: "Coast Redwood", street: "S. Mathilda Ave", lat: 37.3762, lng: -122.0325, dbh_in: 34, co2_lbs_yr: 71.0, stormwater_gal_yr: 440, cooling_f: 1.4, status: "Thriving in dry spell", verified: false },
+      { id: "SVL-07", name: "Frances Blossom", species: "Southern Magnolia", street: "S. Frances St", lat: 37.3771, lng: -122.0282, dbh_in: 18, co2_lbs_yr: 35.8, stormwater_gal_yr: 198, cooling_f: 0.7, status: "Surviving 91°F heatwave", verified: false },
+      { id: "SVL-08", name: "Taaffe Ginkgo", species: "Ginkgo Biloba", street: "S. Taaffe St", lat: 37.3758, lng: -122.0294, dbh_in: 15, co2_lbs_yr: 29.4, stormwater_gal_yr: 165, cooling_f: 0.6, status: "Young tree · Monitor moisture", verified: false },
+      { id: "SVL-09", name: "McKinley Shade", species: "London Plane", street: "W. McKinley Ave", lat: 37.3751, lng: -122.0308, dbh_in: 22, co2_lbs_yr: 44.6, stormwater_gal_yr: 260, cooling_f: 0.9, status: "Healthy canopy shade", verified: false },
+      { id: "SVL-10", name: "Iowa Pine", species: "Aleppo Pine", street: "W. Iowa Ave", lat: 37.3746, lng: -122.0315, dbh_in: 26, co2_lbs_yr: 52.3, stormwater_gal_yr: 310, cooling_f: 1.0, status: "Drought tolerant", verified: false },
+      { id: "SVL-11", name: "Murphy South Oak", species: "Coast Live Oak", street: "S. Murphy Ave", lat: 37.3756, lng: -122.0302, dbh_in: 25, co2_lbs_yr: 50.1, stormwater_gal_yr: 300, cooling_f: 1.0, status: "Strong root zone", verified: false },
+      { id: "SVL-12", name: "Washington Pistache", species: "Chinese Pistache", street: "W. Washington Ave", lat: 37.3766, lng: -122.0319, dbh_in: 14, co2_lbs_yr: 27.8, stormwater_gal_yr: 152, cooling_f: 0.5, status: "Could use mulch", verified: false },
+      { id: "SVL-13", name: "Frances Corner", species: "Valley Oak", street: "S. Frances St", lat: 37.3754, lng: -122.0281, dbh_in: 27, co2_lbs_yr: 54.0, stormwater_gal_yr: 325, cooling_f: 1.1, status: "Healthy canopy shade", verified: false },
+      { id: "SVL-14", name: "Mathilda Maple", species: "Silver Maple", street: "S. Mathilda Ave", lat: 37.3775, lng: -122.0324, dbh_in: 21, co2_lbs_yr: 41.2, stormwater_gal_yr: 240, cooling_f: 0.8, status: "Surviving 91°F heatwave", verified: false },
+      { id: "SVL-15", name: "Taaffe North", species: "Southern Magnolia", street: "S. Taaffe St", lat: 37.3776, lng: -122.0291, dbh_in: 17, co2_lbs_yr: 33.6, stormwater_gal_yr: 190, cooling_f: 0.7, status: "New leaves emerging", verified: false },
+      { id: "SVL-16", name: "Evelyn Plaza Oak", species: "Coast Live Oak", street: "W. Evelyn Ave", lat: 37.3783, lng: -122.0303, dbh_in: 29, co2_lbs_yr: 59.8, stormwater_gal_yr: 365, cooling_f: 1.2, status: "Peak shade coverage", verified: false },
+      { id: "SVL-17", name: "McKinley East", species: "Ginkgo Biloba", street: "W. McKinley Ave", lat: 37.3752, lng: -122.0292, dbh_in: 13, co2_lbs_yr: 25.4, stormwater_gal_yr: 140, cooling_f: 0.5, status: "Young tree · Thriving", verified: false },
+      { id: "SVL-18", name: "Iowa Crossing", species: "London Plane", street: "W. Iowa Ave", lat: 37.3747, lng: -122.0299, dbh_in: 23, co2_lbs_yr: 46.5, stormwater_gal_yr: 278, cooling_f: 0.9, status: "Healthy canopy shade", verified: false }
+    ];
+
+    const DEFAULT_CENTER = { lat: 37.3768, lng: -122.0301 }; // S. Murphy Ave & W. Washington Ave
+    const STORAGE_KEY = 'canopy_sunnyvale_state_v1';
+
+    let trees = JSON.parse(JSON.stringify(SUNNYVALE_TREES_DEFAULT));
+    let isMockData = true;
+    let userLocation = { ...DEFAULT_CENTER };
+    let assignedTrees = [];
+    let activeTreeIndex = 0;
+    let currentScreen = 1;
+    let liveCo2Offset = 0;
+    let toastTimer = null;
+
+    // Persistent user state
+    let state = {
+      claimed: false,
+      verifiedIds: [],
+      waterRequestedIds: [],
+      xp: 390
+    };
+
+    // Leaflet map references
+    let map = null;
+    let markersLayer = null;
+    let linesLayer = null;
+    let userMarker = null;
+
+    // Load saved state
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Haversine distance in feet
+    function distanceFeet(lat1, lng1, lat2, lng2) {
+      const R = 20902231; // Earth radius in feet
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Assign 3 closest trees to userLocation
+    function computeAssignedTrees() {
+      const sorted = [...trees].sort((a, b) => {
+        return distanceFeet(userLocation.lat, userLocation.lng, a.lat, a.lng) -
+               distanceFeet(userLocation.lat, userLocation.lng, b.lat, b.lng);
+      });
+      assignedTrees = sorted.slice(0, Math.min(3, sorted.length));
+      if (activeTreeIndex >= assignedTrees.length) activeTreeIndex = 0;
+    }
+
+    // Initialize Leaflet map
+    function initMap() {
+      map = L.map('sunnyvaleMap', {
+        center: [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng],
+        zoom: 17,
+        zoomControl: false,
+        attributionControl: true
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      linesLayer = L.layerGroup().addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      renderMapData();
+    }
+
+    // Render markers, user pin, and dashed lines
+    function renderMapData() {
+      if (!map) return;
+      markersLayer.clearLayers();
+      linesLayer.clearLayers();
+
+      computeAssignedTrees();
+      const assignedIds = new Set(assignedTrees.map(t => t.id));
+
+      // Draw dashed gold-emerald lines to 3 assigned trees
+      assignedTrees.forEach(tree => {
+        L.polyline(
+          [[userLocation.lat, userLocation.lng], [tree.lat, tree.lng]],
+          {
+            color: state.verifiedIds.includes(tree.id) ? '#34d399' : '#fbbf24',
+            weight: 2,
+            opacity: 0.78,
+            dashArray: '5, 6',
+            className: 'assigned-line'
+          }
+        ).addTo(linesLayer);
+      });
+
+      // Draw all trees
+      trees.forEach(tree => {
+        const isAssigned = assignedIds.has(tree.id);
+        const isVerified = state.verifiedIds.includes(tree.id);
+        const dotClass = isVerified ? 'tree-dot assigned verified' : isAssigned ? 'tree-dot assigned' : 'tree-dot';
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="tree-dot-wrapper">${isAssigned ? '<div class="tree-pulse"></div>' : ''}<div class="${dotClass}"></div></div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const dist = Math.round(distanceFeet(userLocation.lat, userLocation.lng, tree.lat, tree.lng));
+        const popupHtml = `
+          <div style="min-width:160px;padding:2px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:${isAssigned ? '#fbbf24' : '#34d399'};font-weight:600;margin-bottom:2px;">
+              ${isAssigned ? 'Your Squad' : 'Heritage District'} · ${dist} ft
+            </div>
+            <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:#f5f2eb;margin-bottom:2px;">${tree.name}</div>
+            <div style="font-size:11.5px;color:#94a399;">${tree.species} · ${tree.dbh_in}" DBH</div>
+            <div style="font-size:11px;color:#94a399;margin-top:2px;">${tree.street}</div>
+          </div>
+        `;
+
+        L.marker([tree.lat, tree.lng], { icon })
+          .bindPopup(popupHtml)
+          .addTo(markersLayer);
+      });
+
+      // User pin
+      if (userMarker) map.removeLayer(userMarker);
+      const userIcon = L.divIcon({
+        className: '',
+        html: '<div class="user-gps-dot"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+      });
+      userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon, zIndexOffset: 500 }).addTo(map);
+
+      updateOnboardingSummary();
+      updateDashboardUI();
+    }
+
+    function updateOnboardingSummary() {
+      const el = document.getElementById('assignedSummaryText');
+      if (!el || assignedTrees.length === 0) return;
+      const speciesList = assignedTrees.map(t => `<span class="text-[#f5f2eb] font-medium">${t.species}</span>`);
+      const formatted = speciesList.length === 3
+        ? `${speciesList[0]}, ${speciesList[1]}, and ${speciesList[2]}`
+        : speciesList.join(', ');
+      el.innerHTML = `You are now the Guardian of ${formatted} near S. Murphy Ave.`;
+    }
+
+    // Optional GPS matching
+    function useMyGPS() {
+      const btnText = document.getElementById('gpsBtnText');
+      if (!navigator.geolocation) {
+        showToast('GPS unavailable — using Heritage District');
+        return;
+      }
+      btnText.textContent = 'Locating...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          const distFromCenter = distanceFeet(latitude, longitude, DEFAULT_CENTER.lat, DEFAULT_CENTER.lng);
+          // If within ~2 miles of Heritage District, use real GPS; otherwise gracefully stay in Sunnyvale
+          if (distFromCenter < 10560) {
+            userLocation = { lat: latitude, lng: longitude };
+            map.flyTo([latitude, longitude], 17, { duration: 1 });
+            showToast('Matched to closest trees near you');
+          } else {
+            userLocation = { ...DEFAULT_CENTER };
+            map.flyTo([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 17, { duration: 1 });
+            showToast('Outside 94086 — defaulted to S. Murphy Ave');
+          }
+          btnText.textContent = 'Use My GPS';
+          renderMapData();
+        },
+        () => {
+          btnText.textContent = 'Use My GPS';
+          showToast('GPS denied — defaulted to S. Murphy Ave');
+        },
+        { timeout: 6000 }
+      );
+    }
+
+    // Navigation
+    function goToScreen(num) {
+      currentScreen = num;
+      document.querySelectorAll('.screen').forEach((s, idx) => {
+        s.classList.toggle('active', idx + 1 === num);
+      });
+
+      const backBtn = document.getElementById('backBtn');
+      if (num > 1) {
+        backBtn.classList.remove('hidden');
+        backBtn.classList.add('flex');
+      } else {
+        backBtn.classList.add('hidden');
+        backBtn.classList.remove('flex');
+        // Ensure Leaflet tiles render cleanly when returning to Screen 1
+        setTimeout(() => {
+          if (map) map.invalidateSize();
+        }, 120);
+      }
+      updateDashboardUI();
+    }
+
+    function goBack() {
+      if (currentScreen > 1) goToScreen(currentScreen - 1);
+    }
+
+    function claimCanopy() {
+      state.claimed = true;
+      saveState();
+      const shimmer = document.getElementById('shimmerOverlay');
+      shimmer.classList.remove('animate');
+      void shimmer.offsetWidth;
+      shimmer.classList.add('animate');
+      setTimeout(() => goToScreen(2), 200);
+    }
+
+    // Dashboard UI & Cycling
+    function cycleActiveTree() {
+      if (assignedTrees.length === 0) return;
+      activeTreeIndex = (activeTreeIndex + 1) % assignedTrees.length;
+      updateDashboardUI();
+    }
+
+    function updateDashboardUI() {
+      if (assignedTrees.length === 0) return;
+
+      const totalCo2 = assignedTrees.reduce((sum, t) => sum + Number(t.co2_lbs_yr || 0), 0) + liveCo2Offset;
+      const totalStorm = assignedTrees.reduce((sum, t) => sum + Number(t.stormwater_gal_yr || 0), 0);
+      const totalCool = assignedTrees.reduce((sum, t) => sum + Number(t.cooling_f || 0), 0);
+
+      document.getElementById('co2Counter').textContent = totalCo2.toFixed(2);
+      document.getElementById('stormwaterStat').textContent = `${Math.round(totalStorm)} gal`;
+      document.getElementById('coolingStat').textContent = `-${totalCool.toFixed(1)}°F`;
+      document.getElementById('shareCo2Stat').textContent = Math.floor(totalCo2).toString();
+      document.getElementById('squadCountBadge').textContent = `${assignedTrees.length} trees assigned`;
+
+      // Rank logic
+      const hasVerified = state.verifiedIds.length > 0;
+      const rankLabel = hasVerified ? 'Top 4% in 94086' : 'Top 6% in 94086';
+      const shareHeadline = hasVerified ? 'TOP 4%' : 'TOP 6%';
+      const progressPct = Math.min(100, Math.round((state.xp / 500) * 100));
+
+      document.getElementById('xpText').textContent = `${state.xp} / 500 XP`;
+      document.getElementById('rankBadge').textContent = rankLabel;
+      document.getElementById('rankProgress').style.width = `${progressPct}%`;
+      document.getElementById('shareRankHeadline').textContent = shareHeadline;
+
+      // Active Tree Card
+      const tree = assignedTrees[activeTreeIndex];
+      document.getElementById('activeTreeName').textContent = tree.name;
+      document.getElementById('treeIndexPill').textContent = `${activeTreeIndex + 1} / ${assignedTrees.length}`;
+      document.getElementById('activeTreeMeta').textContent = `${tree.species} · ${tree.street} · ${tree.dbh_in}" DBH`;
+      document.getElementById('activeTreeStatusPill').textContent = tree.status || 'Active';
+
+      const isVerified = state.verifiedIds.includes(tree.id);
+      const verifyBtn = document.getElementById('verifyBtn');
+      const verifyBtnText = document.getElementById('verifyBtnText');
+      if (isVerified) {
+        verifyBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-[#34d399] text-[#05120c] font-semibold text-[13.5px] btn-press flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(52,211,153,0.3)]';
+        verifyBtnText.textContent = '✓ Verified · Streak Active';
+      } else {
+        verifyBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-[#34d399]/14 hover:bg-[#34d399]/22 border border-[#34d399]/40 text-[#f5f2eb] font-semibold text-[13.5px] btn-press flex items-center justify-center gap-2';
+        verifyBtnText.textContent = '✓ Confirm Still Thriving (+50 XP)';
+      }
+
+      const isWaterReq = state.waterRequestedIds.includes(tree.id);
+      const waterBtn = document.getElementById('waterBtn');
+      const waterBtnText = document.getElementById('waterBtnText');
+      if (isWaterReq) {
+        waterBtn.className = 'w-full py-3 px-4 rounded-2xl bg-[#34d399]/10 border border-[#34d399]/35 text-[#34d399] font-medium text-[12.5px] btn-press flex items-center justify-center gap-2';
+        waterBtnText.textContent = '💧 Help requested · Neighbors notified';
+      } else {
+        waterBtn.className = 'w-full py-3 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-[#f5f2eb] font-medium text-[13px] btn-press flex items-center justify-center gap-2';
+        waterBtnText.textContent = '💧 Request Neighbor Watering';
+      }
+
+      // Data badge
+      const label = isMockData ? `Mock (${trees.length})` : `Custom (${trees.length})`;
+      document.getElementById('dataBadgeLabel').textContent = label;
+      document.getElementById('drawerCountLabel').textContent = isMockData
+        ? `Mock Data (${trees.length} trees)`
+        : `Imported Data (${trees.length} trees)`;
+    }
+
+    function confirmThriving() {
+      const tree = assignedTrees[activeTreeIndex];
+      if (!tree) return;
+      if (state.verifiedIds.includes(tree.id)) {
+        showToast(`${tree.name} already verified!`);
+        return;
+      }
+      state.verifiedIds.push(tree.id);
+      state.xp = Math.min(500, state.xp + 50);
+      saveState();
+      launchConfetti();
+      showToast(`+50 XP! You're now Top 4% in 94086`);
+      renderMapData();
+    }
+
+    function requestWatering() {
+      const tree = assignedTrees[activeTreeIndex];
+      if (!tree || state.waterRequestedIds.includes(tree.id)) return;
+      state.waterRequestedIds.push(tree.id);
+      saveState();
+      showToast(`Watering request sent for ${tree.name}`);
+      updateDashboardUI();
+    }
+
+    // Live ticking CO2 counter every 2.5s
+    setInterval(() => {
+      liveCo2Offset += 0.01;
+      if (assignedTrees.length > 0) {
+        const totalCo2 = assignedTrees.reduce((sum, t) => sum + Number(t.co2_lbs_yr || 0), 0) + liveCo2Offset;
+        document.getElementById('co2Counter').textContent = totalCo2.toFixed(2);
+        document.getElementById('shareCo2Stat').textContent = Math.floor(totalCo2).toString();
+      }
+    }, 2500);
+
+    // Copy Share Link
+    function copyShareLink() {
+      const url = 'https://canopy.app/sunnyvale-94086/guardian';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      const btn = document.getElementById('copyLinkBtn');
+      btn.textContent = 'Copied!';
+      showToast('Share link copied to clipboard');
+      setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 2000);
+    }
+
+    // Data Drawer (GeoJSON / CSV importer)
+    function openDataDrawer() {
+      document.getElementById('dataBackdrop').classList.add('open');
+      document.getElementById('dataDrawer').classList.add('open');
+    }
+    function closeDataDrawer() {
+      document.getElementById('dataBackdrop').classList.remove('open');
+      document.getElementById('dataDrawer').classList.remove('open');
+    }
+
+    function importCustomData() {
+      const raw = document.getElementById('importTextarea').value.trim();
+      if (!raw) {
+        showToast('Paste GeoJSON or CSV first');
+        return;
+      }
+      let parsedTrees = [];
+      try {
+        if (raw.startsWith('{') || raw.startsWith('[')) {
+          const json = JSON.parse(raw);
+          const features = Array.isArray(json) ? json : (json.features || []);
+          parsedTrees = features.map((f, i) => {
+            const p = f.properties || f;
+            const coords = f.geometry && f.geometry.coordinates ? f.geometry.coordinates : [p.lng, p.lat];
+            const dbh = Number(p.dbh_in || p.dbh || 18);
+            return {
+              id: p.id || `IMP-${i + 1}`,
+              name: p.name || `${p.species || 'Street Tree'} #${i + 1}`,
+              species: p.species || 'Unknown Species',
+              street: p.street || p.address || 'Sunnyvale, CA',
+              lat: Number(coords[1] ?? p.lat),
+              lng: Number(coords[0] ?? p.lng),
+              dbh_in: dbh,
+              co2_lbs_yr: Number(p.co2_lbs_yr || (dbh * 2.0).toFixed(1)),
+              stormwater_gal_yr: Number(p.stormwater_gal_yr || Math.round(dbh * 11.5)),
+              cooling_f: Number(p.cooling_f || (dbh * 0.04).toFixed(1)),
+              status: p.status || 'Imported inventory',
+              verified: false
+            };
+          }).filter(t => !isNaN(t.lat) && !isNaN(t.lng));
+        } else {
+          // Simple CSV parser: name,species,street,lat,lng,dbh_in
+          const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const startIdx = lines[0].toLowerCase().includes('lat') ? 1 : 0;
+          for (let i = startIdx; i < lines.length; i++) {
+            const cols = lines[i].split(',').map(c => c.trim());
+            if (cols.length < 5) continue;
+            const dbh = Number(cols[5] || 18);
+            parsedTrees.push({
+              id: `CSV-${i}`,
+              name: cols[0] || `Tree #${i}`,
+              species: cols[1] || 'Street Tree',
+              street: cols[2] || 'Sunnyvale, CA',
+              lat: Number(cols[3]),
+              lng: Number(cols[4]),
+              dbh_in: dbh,
+              co2_lbs_yr: Number((dbh * 2.0).toFixed(1)),
+              stormwater_gal_yr: Math.round(dbh * 11.5),
+              cooling_f: Number((dbh * 0.04).toFixed(1)),
+              status: 'Imported CSV',
+              verified: false
+            });
+          }
+          parsedTrees = parsedTrees.filter(t => !isNaN(t.lat) && !isNaN(t.lng));
+        }
+
+        if (parsedTrees.length === 0) {
+          showToast('No valid coordinates found');
+          return;
+        }
+
+        trees = parsedTrees;
+        isMockData = false;
+        activeTreeIndex = 0;
+        renderMapData();
+        map.fitBounds(L.latLngBounds(trees.map(t => [t.lat, t.lng])).pad(0.25));
+        closeDataDrawer();
+        showToast(`Loaded ${trees.length} custom trees!`);
+      } catch (err) {
+        showToast('Invalid GeoJSON or CSV format');
+      }
+    }
+
+    function resetToMockData() {
+      trees = JSON.parse(JSON.stringify(SUNNYVALE_TREES_DEFAULT));
+      isMockData = true;
+      userLocation = { ...DEFAULT_CENTER };
+      activeTreeIndex = 0;
+      renderMapData();
+      map.flyTo([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 17, { duration: 0.8 });
+      closeDataDrawer();
+      showToast('Reset to 18 mock Heritage District trees');
+    }
+
+    // Toast helper
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Confetti / Leaf Particle Burst
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const frame = document.getElementById('phoneFrame');
+      canvas.width = frame.clientWidth;
+      canvas.height = frame.clientHeight;
+      const ctx = canvas.getContext('2d');
+
+      const colors = ['#34d399', '#fbbf24', '#10b981', '#f5f2eb', '#6ee7b7'];
+      const particles = [];
+      const ox = canvas.width / 2;
+      const oy = canvas.height * 0.56;
+
+      for (let i = 0; i < 46; i++) {
+        const angle = (Math.PI * 2 * i) / 46 + (Math.random() - 0.5) * 0.4;
+        const speed = 4 + Math.random() * 6.5;
+        particles.push({
+          x: ox, y: oy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.2,
+          size: 4 + Math.random() * 5,
+          color: colors[i % colors.length],
+          rot: Math.random() * 360,
+          rotV: (Math.random() - 0.5) * 10,
+          isLeaf: i % 3 === 0
+        });
+      }
+
+      let start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        const elapsed = ts - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.rotV;
+          const alpha = Math.max(0, 1 - elapsed / 1050);
+          if (alpha > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            if (p.isLeaf) {
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.size * 1.1, p.size * 0.55, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            }
+            ctx.restore();
+          }
+        }
+        if (alive) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    window.onload = function () {
+      loadState();
+      initMap();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "CANOPY — Sunnyvale, CA",
+  "short_name": "CANOPY",
+  "description": "Urban canopy guardian app for Sunnyvale, CA (94086) — claim your block's street trees, track live CO₂ and stormwater impact, and keep your neighborhood shade thriving.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d0a",
+  "theme_color": "#090d0a",
+  "lang": "en-US",
+  "categories": ["lifestyle", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

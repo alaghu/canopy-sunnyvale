@@ -257,42 +257,6 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Modal / Drawer */
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 7, 5, 0.72);
-      backdrop-filter: blur(6px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 50;
-    }
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .data-drawer {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      max-height: 82%;
-      background: #111813;
-      border-top: 1px solid rgba(245, 242, 235, 0.16);
-      border-radius: 26px 26px 0 0;
-      padding: 18px 20px 26px;
-      transform: translateY(105%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 55;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.75);
-    }
-    .data-drawer.open {
-      transform: translateY(0);
-    }
-
     /* Toast */
     .toast {
       position: absolute;
@@ -354,13 +318,6 @@
           <span class="text-[11px] font-semibold tracking-[0.18em] text-[#f5f2eb] uppercase">CANOPY</span>
           <span class="text-[10px] text-[#94a399] font-medium">· 94086</span>
         </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button onclick="openDataDrawer()" class="px-2.5 py-1.5 rounded-full bg-[#111813]/85 border border-[#fbbf24]/35 backdrop-blur-md text-[10.5px] font-semibold text-[#fbbf24] flex items-center gap-1.5 btn-press shadow-lg">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24]"></span>
-          <span id="dataBadgeLabel">Mock (18)</span>
-        </button>
       </div>
     </header>
 
@@ -607,32 +564,6 @@
         </button>
       </div>
     </section>
-
-    <!-- ==========================================
-         SWAP / IMPORT REAL TREE DATA DRAWER
-    =========================================== -->
-    <div id="dataBackdrop" class="modal-backdrop" onclick="closeDataDrawer()"></div>
-    <div id="dataDrawer" class="data-drawer" role="dialog" aria-modal="true">
-      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0"></div>
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-serif-editorial text-[20px] font-semibold text-[#f5f2eb]">Swap / Import Real Tree Data</h3>
-        <button onclick="closeDataDrawer()" class="text-[#94a399] hover:text-[#f5f2eb] text-sm px-2 py-1">Close</button>
-      </div>
-      <p class="text-[12px] text-[#94a399] leading-relaxed mb-3">
-        Currently showing <span id="drawerCountLabel" class="text-[#fbbf24] font-semibold">Mock Data (18 trees)</span> along real Sunnyvale Heritage District streets. Paste a <strong class="text-[#f5f2eb]">GeoJSON FeatureCollection</strong> or <strong class="text-[#f5f2eb]">CSV</strong> (<code class="text-[11px] text-[#34d399]">name,species,street,lat,lng,dbh_in</code>) below to overlay it live.
-      </p>
-
-      <textarea id="importTextarea" rows="5" placeholder='{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"City Oak #1","species":"Coast Live Oak","street":"S. Murphy Ave","dbh_in":26},"geometry":{"type":"Point","coordinates":[-122.0301,37.3768]}}]}' class="w-full rounded-2xl bg-[#090d0a] border border-white/15 p-3 text-[11.5px] text-[#f5f2eb] font-mono focus:outline-none focus:border-[#34d399] resize-none mb-3"></textarea>
-
-      <div class="flex gap-2">
-        <button onclick="importCustomData()" class="flex-1 py-3 rounded-full btn-emerald font-semibold text-[13px] btn-press">
-          Apply to Map
-        </button>
-        <button onclick="resetToMockData()" class="px-4 py-3 rounded-full bg-white/[0.06] border border-white/12 text-[#f5f2eb] font-medium text-[12.5px] btn-press">
-          Reset Mock
-        </button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -665,7 +596,6 @@
     const STORAGE_KEY = 'canopy_sunnyvale_state_v1';
 
     let trees = JSON.parse(JSON.stringify(SUNNYVALE_TREES_DEFAULT));
-    let isMockData = true;
     let userLocation = { ...DEFAULT_CENTER };
     let assignedTrees = [];
     let activeTreeIndex = 0;
@@ -949,13 +879,6 @@
         waterBtn.className = 'w-full py-3 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-[#f5f2eb] font-medium text-[13px] btn-press flex items-center justify-center gap-2';
         waterBtnText.textContent = '💧 Request Neighbor Watering';
       }
-
-      // Data badge
-      const label = isMockData ? `Mock (${trees.length})` : `Custom (${trees.length})`;
-      document.getElementById('dataBadgeLabel').textContent = label;
-      document.getElementById('drawerCountLabel').textContent = isMockData
-        ? `Mock Data (${trees.length} trees)`
-        : `Imported Data (${trees.length} trees)`;
     }
 
     function confirmThriving() {
@@ -1002,100 +925,6 @@
       btn.textContent = 'Copied!';
       showToast('Share link copied to clipboard');
       setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 2000);
-    }
-
-    // Data Drawer (GeoJSON / CSV importer)
-    function openDataDrawer() {
-      document.getElementById('dataBackdrop').classList.add('open');
-      document.getElementById('dataDrawer').classList.add('open');
-    }
-    function closeDataDrawer() {
-      document.getElementById('dataBackdrop').classList.remove('open');
-      document.getElementById('dataDrawer').classList.remove('open');
-    }
-
-    function importCustomData() {
-      const raw = document.getElementById('importTextarea').value.trim();
-      if (!raw) {
-        showToast('Paste GeoJSON or CSV first');
-        return;
-      }
-      let parsedTrees = [];
-      try {
-        if (raw.startsWith('{') || raw.startsWith('[')) {
-          const json = JSON.parse(raw);
-          const features = Array.isArray(json) ? json : (json.features || []);
-          parsedTrees = features.map((f, i) => {
-            const p = f.properties || f;
-            const coords = f.geometry && f.geometry.coordinates ? f.geometry.coordinates : [p.lng, p.lat];
-            const dbh = Number(p.dbh_in || p.dbh || 18);
-            return {
-              id: p.id || `IMP-${i + 1}`,
-              name: p.name || `${p.species || 'Street Tree'} #${i + 1}`,
-              species: p.species || 'Unknown Species',
-              street: p.street || p.address || 'Sunnyvale, CA',
-              lat: Number(coords[1] ?? p.lat),
-              lng: Number(coords[0] ?? p.lng),
-              dbh_in: dbh,
-              co2_lbs_yr: Number(p.co2_lbs_yr || (dbh * 2.0).toFixed(1)),
-              stormwater_gal_yr: Number(p.stormwater_gal_yr || Math.round(dbh * 11.5)),
-              cooling_f: Number(p.cooling_f || (dbh * 0.04).toFixed(1)),
-              status: p.status || 'Imported inventory',
-              verified: false
-            };
-          }).filter(t => !isNaN(t.lat) && !isNaN(t.lng));
-        } else {
-          // Simple CSV parser: name,species,street,lat,lng,dbh_in
-          const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          const startIdx = lines[0].toLowerCase().includes('lat') ? 1 : 0;
-          for (let i = startIdx; i < lines.length; i++) {
-            const cols = lines[i].split(',').map(c => c.trim());
-            if (cols.length < 5) continue;
-            const dbh = Number(cols[5] || 18);
-            parsedTrees.push({
-              id: `CSV-${i}`,
-              name: cols[0] || `Tree #${i}`,
-              species: cols[1] || 'Street Tree',
-              street: cols[2] || 'Sunnyvale, CA',
-              lat: Number(cols[3]),
-              lng: Number(cols[4]),
-              dbh_in: dbh,
-              co2_lbs_yr: Number((dbh * 2.0).toFixed(1)),
-              stormwater_gal_yr: Math.round(dbh * 11.5),
-              cooling_f: Number((dbh * 0.04).toFixed(1)),
-              status: 'Imported CSV',
-              verified: false
-            });
-          }
-          parsedTrees = parsedTrees.filter(t => !isNaN(t.lat) && !isNaN(t.lng));
-        }
-
-        if (parsedTrees.length === 0) {
-          showToast('No valid coordinates found');
-          return;
-        }
-
-        trees = parsedTrees;
-        isMockData = false;
-        activeTreeIndex = 0;
-        renderMapData();
-        map.fitBounds(L.latLngBounds(trees.map(t => [t.lat, t.lng])).pad(0.25));
-        closeDataDrawer();
-        showToast(`Loaded ${trees.length} custom trees!`);
-      } catch (err) {
-        showToast('Invalid GeoJSON or CSV format');
-      }
-    }
-
-    function resetToMockData() {
-      trees = JSON.parse(JSON.stringify(SUNNYVALE_TREES_DEFAULT));
-      isMockData = true;
-      userLocation = { ...DEFAULT_CENTER };
-      activeTreeIndex = 0;
-      renderMapData();
-      map.flyTo([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 17, { duration: 0.8 });
-      closeDataDrawer();
-      showToast('Reset to 18 mock Heritage District trees');
     }
 
     // Toast helper

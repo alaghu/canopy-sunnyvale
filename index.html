@@ -153,45 +153,208 @@
       color: #94a399 !important;
     }
 
-    /* Glowing Tree Markers */
-    .tree-dot-wrapper {
+    /* Custom Botanical Canopy DivIcon Markers */
+    .leaflet-marker-icon.tree-marker-icon {
+      background: transparent;
+      border: none;
+      overflow: visible !important;
+      transition: z-index 0s;
+    }
+    .leaflet-marker-icon.tree-marker-icon:hover,
+    .leaflet-marker-icon.tree-marker-icon.is-active {
+      z-index: 850 !important;
+    }
+
+    .tree-marker {
       position: relative;
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+      will-change: transform;
     }
-    .tree-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #34d399;
-      border: 1.5px solid rgba(245, 242, 235, 0.85);
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
-      transition: transform 0.2s ease;
+    .tree-marker-icon:hover .tree-marker {
+      transform: scale(1.22);
     }
-    .tree-dot.assigned {
-      width: 14px;
-      height: 14px;
-      background: #fbbf24;
-      border: 2px solid #f5f2eb;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.95), 0 0 28px rgba(52, 211, 153, 0.6);
+    .tree-marker-icon:active .tree-marker {
+      transform: scale(1.1);
     }
-    .tree-dot.verified {
-      background: #34d399;
-      box-shadow: 0 0 16px rgba(52, 211, 153, 1);
+    .tree-marker-icon.is-active .tree-marker {
+      transform: scale(1.2);
     }
-    .tree-pulse {
+
+    /* Radial botanical canopy glow scaled by dbh_in via --canopy-size */
+    .tree-canopy-glow {
       position: absolute;
-      width: 34px;
-      height: 34px;
+      width: var(--canopy-size, 48px);
+      height: var(--canopy-size, 48px);
       border-radius: 50%;
-      border: 1.5px solid #fbbf24;
-      opacity: 0;
-      animation: markerPulse 2.4s ease-out infinite;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes markerPulse {
-      0% { transform: scale(0.35); opacity: 0.85; }
-      100% { transform: scale(1.25); opacity: 0; }
+    .tree-marker-icon:hover .tree-canopy-glow,
+    .tree-marker-icon.is-active .tree-canopy-glow {
+      transform: scale(1.08);
+    }
+
+    /* Status: Verified / Thriving (Emerald-Gold) */
+    .tree-marker.status-thriving .tree-canopy-glow {
+      background: radial-gradient(
+        circle,
+        rgba(52, 211, 153, 0.36) 0%,
+        rgba(251, 191, 36, 0.2) 44%,
+        rgba(52, 211, 153, 0.08) 70%,
+        transparent 100%
+      );
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      box-shadow:
+        inset 0 0 14px rgba(251, 191, 36, 0.18),
+        0 0 16px rgba(52, 211, 153, 0.16);
+    }
+
+    /* Status: Needs Water / Drought Alert (Amber) */
+    .tree-marker.status-alert .tree-canopy-glow {
+      background: radial-gradient(
+        circle,
+        rgba(245, 158, 11, 0.38) 0%,
+        rgba(251, 191, 36, 0.2) 48%,
+        rgba(217, 119, 6, 0.08) 72%,
+        transparent 100%
+      );
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow:
+        inset 0 0 12px rgba(245, 158, 11, 0.22),
+        0 0 18px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Status: Unclaimed / Available (Soft Sage) */
+    .tree-marker.status-available .tree-canopy-glow {
+      background: radial-gradient(
+        circle,
+        rgba(148, 163, 153, 0.24) 0%,
+        rgba(122, 146, 131, 0.12) 52%,
+        rgba(148, 163, 153, 0.04) 76%,
+        transparent 100%
+      );
+      border: 1px solid rgba(148, 163, 153, 0.24);
+    }
+
+    /* Pulsing amber ring for needs water / drought alert */
+    .tree-alert-ring {
+      position: absolute;
+      width: calc(var(--canopy-size, 48px) * 0.72);
+      height: calc(var(--canopy-size, 48px) * 0.72);
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 191, 36, 0.92);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      animation: droughtAlertPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    @keyframes droughtAlertPulse {
+      0% { transform: scale(0.55); opacity: 0.92; }
+      75% { opacity: 0.22; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    /* Gentle pulse animation on the 3 trees assigned to the user */
+    .tree-assigned-pulse {
+      position: absolute;
+      width: calc(var(--canopy-size, 52px) * 0.88);
+      height: calc(var(--canopy-size, 52px) * 0.88);
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 242, 235, 0.72);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      animation: assignedGentlePulse 3s ease-out infinite;
+    }
+    .tree-marker.status-alert .tree-assigned-pulse {
+      border-color: rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+      animation-delay: 0.9s;
+    }
+    .tree-marker.is-assigned .tree-canopy-glow {
+      animation: canopyBreathe 3.6s ease-in-out infinite;
+    }
+    @keyframes assignedGentlePulse {
+      0% { transform: scale(0.52); opacity: 0.75; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+    @keyframes canopyBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.07); opacity: 1; }
+    }
+
+    /* Crisp botanical leaf emblem core */
+    .tree-core {
+      position: relative;
+      z-index: 2;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .tree-marker.is-assigned .tree-core {
+      width: 23px;
+      height: 23px;
+    }
+
+    .tree-marker.status-thriving .tree-core {
+      background: linear-gradient(135deg, #34d399 0%, #fbbf24 100%);
+      color: #06150e;
+      --leaf-vein: #86efac;
+      border: 1.5px solid rgba(245, 242, 235, 0.92);
+      box-shadow:
+        0 0 0 2px rgba(9, 13, 10, 0.7),
+        0 0 14px rgba(52, 211, 153, 0.72),
+        0 2px 6px rgba(0, 0, 0, 0.75);
+    }
+    .tree-marker.status-alert .tree-core {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #1c0f02;
+      --leaf-vein: #fde68a;
+      border: 1.5px solid rgba(254, 243, 199, 0.94);
+      box-shadow:
+        0 0 0 2px rgba(9, 13, 10, 0.72),
+        0 0 15px rgba(245, 158, 11, 0.82),
+        0 2px 6px rgba(0, 0, 0, 0.75);
+    }
+    .tree-marker.status-available .tree-core {
+      background: linear-gradient(135deg, #a7bcb0 0%, #6d8576 100%);
+      color: #0b140e;
+      --leaf-vein: #cfe0d5;
+      border: 1.5px solid rgba(245, 242, 235, 0.62);
+      box-shadow:
+        0 0 0 2px rgba(9, 13, 10, 0.68),
+        0 0 9px rgba(148, 163, 153, 0.35),
+        0 2px 5px rgba(0, 0, 0, 0.7);
+    }
+
+    .tree-leaf-svg {
+      width: 11px;
+      height: 11px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .tree-marker.is-assigned .tree-leaf-svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tree-alert-ring,
+      .tree-assigned-pulse,
+      .tree-marker.is-assigned .tree-canopy-glow {
+        animation: none;
+      }
     }
 
     .user-gps-dot {
@@ -264,7 +427,7 @@
     /* Toast */
     .toast {
       position: absolute;
-      top: 62px;
+      top: 104px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
       background: rgba(17, 24, 19, 0.96);
@@ -284,6 +447,66 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Map Filter Chips */
+    .no-scrollbar {
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .filter-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: rgba(245, 242, 235, 0.78);
+      background: rgba(17, 24, 19, 0.82);
+      border: 1px solid rgba(245, 242, 235, 0.13);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    .filter-chip:active {
+      transform: scale(0.95);
+    }
+    .filter-chip.active {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.58);
+      color: #f5f2eb;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.22), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .filter-chip.active-water {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.28), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Tree Inspector Card reveal */
+    .tree-sheet-enter {
+      animation: treeSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes treeSheetIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Live header counter pulse */
+    .stat-pop {
+      animation: statPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes statPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08); border-color: rgba(251, 191, 36, 0.65); }
+      100% { transform: scale(1); }
     }
 
     #confettiCanvas {
@@ -323,6 +546,13 @@
           <span class="text-[10px] text-[#94a399] font-medium">· 94086</span>
         </div>
       </div>
+
+      <!-- Live CO2 & XP Pill -->
+      <button id="headerImpactPill" onclick="goToScreen(2)" class="pointer-events-auto px-2.5 py-1.5 rounded-full bg-[#111813]/85 border border-white/12 backdrop-blur-md flex items-center gap-2 shadow-lg btn-press" title="Open Canopy Dashboard">
+        <span class="text-[10.5px] font-semibold text-[#34d399] tabular-nums"><span id="headerCo2">142.5</span> lbs</span>
+        <span class="w-px h-3 bg-white/15"></span>
+        <span class="text-[10.5px] font-semibold text-[#fbbf24] tabular-nums"><span id="headerXp">390</span> XP</span>
+      </button>
     </header>
 
     <!-- ==========================================
@@ -333,25 +563,44 @@
       <div id="sunnyvaleMap" class="absolute inset-0 w-full h-full z-0"></div>
 
       <!-- Subtle top/bottom vignette for legibility -->
-      <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#090d0a]/90 to-transparent pointer-events-none z-10"></div>
+      <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#090d0a]/92 via-[#090d0a]/55 to-transparent pointer-events-none z-10"></div>
       <div class="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#090d0a] via-[#090d0a]/80 to-transparent pointer-events-none z-10"></div>
 
-      <!-- Floating GPS Button -->
-      <button onclick="useMyGPS()" id="gpsBtn" class="absolute right-4 bottom-[274px] z-20 px-3 py-2 rounded-full bg-[#111813]/90 border border-white/15 backdrop-blur-md text-[11.5px] font-medium text-[#f5f2eb] flex items-center gap-1.5 btn-press shadow-xl">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
-        </svg>
-        <span id="gpsBtnText">Use My GPS</span>
-      </button>
+      <!-- Compact Filter Chips Above Map -->
+      <div class="absolute top-[58px] left-4 right-4 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto" role="tablist" aria-label="Filter trees on map">
+        <button type="button" id="chipAll" onclick="setMapFilter('all')" class="filter-chip active" role="tab" aria-selected="true">
+          <span>All Trees</span>
+        </button>
+        <button type="button" id="chipSquad" onclick="setMapFilter('squad')" class="filter-chip" role="tab" aria-selected="false">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>
+          <span id="chipSquadLabel">My Squad (3)</span>
+        </button>
+        <button type="button" id="chipWater" onclick="setMapFilter('water')" class="filter-chip" role="tab" aria-selected="false">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24] shadow-[0_0_6px_#fbbf24]"></span>
+          <span>Needs Water</span>
+          <span id="chipWaterCount" class="text-[10px] px-1.5 py-0.2 rounded-full bg-[#fbbf24]/20 text-[#fbbf24] tabular-nums">4</span>
+        </button>
+      </div>
 
-      <!-- Bottom Glass Card -->
-      <div class="mt-auto relative z-20 px-4 pb-6 pt-2">
-        <div class="rounded-[28px] p-5 bg-[#111813]/88 backdrop-blur-xl border border-white/14 shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex flex-col gap-3">
+      <!-- Bottom Floating Overlay Stack (GPS Button + Glass Card / Tree Inspector) -->
+      <div class="mt-auto relative z-20 px-4 pb-5 pt-2 flex flex-col gap-2.5 pointer-events-none">
+        <!-- Floating GPS Button -->
+        <div class="flex justify-end pointer-events-none">
+          <button onclick="useMyGPS()" id="gpsBtn" class="pointer-events-auto px-3 py-2 rounded-full bg-[#111813]/90 border border-white/15 backdrop-blur-md text-[11.5px] font-medium text-[#f5f2eb] flex items-center gap-1.5 btn-press shadow-xl">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            </svg>
+            <span id="gpsBtnText">Use My GPS</span>
+          </button>
+        </div>
+
+        <!-- Default Onboarding Glass Card -->
+        <div id="onboardingCard" class="pointer-events-auto rounded-[28px] p-5 bg-[#111813]/88 backdrop-blur-xl border border-white/14 shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex flex-col gap-3">
           <div class="flex items-center justify-between">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#34d399]/14 border border-[#34d399]/30 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#34d399]">
               Heritage District
             </span>
-            <span class="text-[11px] text-[#94a399]">Tap any tree dot</span>
+            <span class="text-[11px] text-[#94a399]">Tap any tree canopy</span>
           </div>
 
           <h1 class="font-serif-editorial text-[26px] leading-[1.12] font-semibold text-[#f5f2eb]">
@@ -368,6 +617,60 @@
               <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
             </svg>
           </button>
+        </div>
+
+        <!-- Interactive Dark Glassmorphism Tree Inspector Card -->
+        <div id="treeInspectorCard" class="hidden pointer-events-auto rounded-[28px] p-4 bg-[#111813]/92 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.82)] flex-col gap-2.5">
+          <!-- Header Badges + Close -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span id="inspectorScopeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.12em] bg-[#fbbf24]/14 border border-[#fbbf24]/35 text-[#fbbf24]">
+                Your Squad · 36 ft
+              </span>
+              <span id="inspectorStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#34d399]/14 border border-[#34d399]/35 text-[#34d399]">
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                <span>Thriving</span>
+              </span>
+            </div>
+            <button type="button" onclick="closeTreeInspector()" class="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 flex items-center justify-center text-[#94a399] hover:text-[#f5f2eb] btn-press shrink-0" aria-label="Close tree details">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Nickname, Species & Street -->
+          <div>
+            <h2 id="inspectorName" class="font-serif-editorial text-[22px] leading-tight font-semibold text-[#f5f2eb]">Murphy Giant</h2>
+            <p id="inspectorSpeciesStreet" class="text-[12px] text-[#94a399] mt-0.5">Coast Live Oak · S. Murphy Ave</p>
+          </div>
+
+          <!-- Key Tree Metrics + Health/Watering Status -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-2xl px-3 py-2 bg-white/[0.04] border border-white/10">
+              <p class="text-[9.5px] uppercase tracking-[0.12em] text-[#94a399] font-medium">Trunk DBH · Size</p>
+              <p id="inspectorDbh" class="text-[13.5px] font-semibold text-[#f5f2eb] tabular-nums mt-0.5">28" DBH · Giant</p>
+            </div>
+            <div class="rounded-2xl px-3 py-2 bg-white/[0.04] border border-white/10">
+              <p class="text-[9.5px] uppercase tracking-[0.12em] text-[#94a399] font-medium">Annual CO₂ Offset</p>
+              <p id="inspectorCo2" class="text-[13.5px] font-semibold text-[#34d399] tabular-nums mt-0.5">56.4 lbs / yr</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl px-3 py-1.5 bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-[0.1em] text-[#94a399] shrink-0">Health</span>
+            <span id="inspectorHealthText" class="text-[11.5px] font-medium text-[#f5f2eb] truncate">Surviving 91°F heatwave</span>
+          </div>
+
+          <!-- 1-Tap Action Buttons -->
+          <div class="flex flex-col gap-1.5 pt-0.5">
+            <button type="button" id="inspectorVerifyBtn" onclick="confirmSelectedTreeThriving()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#34d399]/16 hover:bg-[#34d399]/24 border border-[#34d399]/45 text-[#f5f2eb] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5">
+              <span id="inspectorVerifyBtnText">✓ Confirm Thriving (+50 XP)</span>
+            </button>
+            <button type="button" id="inspectorWaterBtn" onclick="requestSelectedTreeWatering()" class="w-full py-2.5 px-3.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/14 text-[#f5f2eb] font-medium text-[12.5px] btn-press flex items-center justify-center gap-1.5">
+              <span id="inspectorWaterBtnText">💧 Request Watering</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -425,7 +728,7 @@
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-[#fbbf24]/15 border border-[#fbbf24]/40 flex items-center justify-center text-[#fbbf24] text-xs font-bold">II</span>
             <div>
-              <p class="text-[13px] font-semibold text-[#f5f2eb] leading-tight">Rank: Shade Keeper (Lvl 2)</p>
+              <p id="rankTitle" class="text-[13px] font-semibold text-[#f5f2eb] leading-tight">Rank: Shade Keeper (Lvl 2)</p>
               <p class="text-[11px] text-[#94a399]"><span id="xpText" class="tabular-nums text-[#fbbf24]">390 / 500 XP</span></p>
             </div>
           </div>
@@ -603,6 +906,8 @@
     let userLocation = { ...DEFAULT_CENTER };
     let assignedTrees = [];
     let activeTreeIndex = 0;
+    let selectedTreeId = null;
+    let activeMapFilter = 'all'; // 'all' | 'squad' | 'water'
     let currentScreen = 1;
     let liveCo2Offset = 0;
     let toastTimer = null;
@@ -612,7 +917,8 @@
       claimed: false,
       verifiedIds: [],
       waterRequestedIds: [],
-      xp: 390
+      xp: 390,
+      bonusCo2: 0
     };
 
     // Leaflet map references
@@ -620,6 +926,7 @@
     let markersLayer = null;
     let linesLayer = null;
     let userMarker = null;
+    let markerByTreeId = new Map();
 
     // Load saved state
     function loadState() {
@@ -675,7 +982,265 @@
       linesLayer = L.layerGroup().addTo(map);
       markersLayer = L.layerGroup().addTo(map);
 
+      map.on('click', () => {
+        if (selectedTreeId) closeTreeInspector();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && selectedTreeId) closeTreeInspector();
+      });
+
       renderMapData();
+    }
+
+    // Classify each tree's visual marker status
+    function getTreeMarkerMeta(tree, isAssigned) {
+      const isVerified = state.verifiedIds.includes(tree.id) || Boolean(tree.verified);
+      const isWaterRequested = state.waterRequestedIds.includes(tree.id);
+      const statusText = (tree.status || '').toLowerCase();
+      const hasDroughtAlert = /heatwave|monitor moisture|needs water|drought alert/.test(statusText);
+      const isNaturallyThriving = /\bthriving\b/.test(statusText);
+
+      if (isWaterRequested) {
+        return {
+          key: 'alert',
+          label: 'Needs Water',
+          color: '#fbbf24',
+          badgeBg: 'rgba(245, 158, 11, 0.16)',
+          badgeBorder: 'rgba(251, 191, 36, 0.42)'
+        };
+      }
+      if (isVerified) {
+        return {
+          key: 'thriving',
+          label: 'Verified · Thriving',
+          color: '#34d399',
+          badgeBg: 'rgba(52, 211, 153, 0.15)',
+          badgeBorder: 'rgba(52, 211, 153, 0.4)'
+        };
+      }
+      if (hasDroughtAlert) {
+        return {
+          key: 'alert',
+          label: 'Drought Alert',
+          color: '#fbbf24',
+          badgeBg: 'rgba(245, 158, 11, 0.16)',
+          badgeBorder: 'rgba(251, 191, 36, 0.42)'
+        };
+      }
+      if (isAssigned || isNaturallyThriving) {
+        return {
+          key: 'thriving',
+          label: isAssigned ? 'Squad · Thriving' : 'Thriving Canopy',
+          color: '#34d399',
+          badgeBg: 'rgba(52, 211, 153, 0.15)',
+          badgeBorder: 'rgba(52, 211, 153, 0.4)'
+        };
+      }
+      return {
+        key: 'available',
+        label: 'Unclaimed · Available',
+        color: '#94a399',
+        badgeBg: 'rgba(148, 163, 153, 0.14)',
+        badgeBorder: 'rgba(148, 163, 153, 0.32)'
+      };
+    }
+
+    // Scale canopy ring diameter smoothly from dbh_in (13"–34"+)
+    function getCanopyDiameterPx(dbhIn) {
+      const clamped = Math.max(10, Math.min(38, Number(dbhIn) || 18));
+      return Math.round(30 + ((clamped - 10) / 28) * 52);
+    }
+
+    const LEAF_SVG = `
+      <svg class="tree-leaf-svg" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M13.2 2.8C8.8 2.8 4.8 4.9 3.6 9.1C3.3 10.1 3.4 11.1 3.8 12C4.7 12.4 5.7 12.5 6.7 12.2C10.9 11 13.2 7.2 13.2 2.8Z" fill="currentColor"/>
+        <path d="M2.6 13.4L4.4 11.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M4.8 11.2L9.4 6.6" stroke="var(--leaf-vein)" stroke-width="1.15" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // Size tier helper from dbh_in
+    function getDbhSizeLabel(dbhIn) {
+      const dbh = Number(dbhIn) || 18;
+      if (dbh >= 28) return 'Heritage Giant';
+      if (dbh >= 22) return 'Mature';
+      if (dbh >= 16) return 'Medium';
+      return 'Young';
+    }
+
+    // Total live CO2 across squad + verified/care boosts + live ticker
+    function getTotalCo2() {
+      const base = assignedTrees.reduce((sum, t) => sum + Number(t.co2_lbs_yr || 0), 0);
+      return base + Number(state.bonusCo2 || 0) + liveCo2Offset;
+    }
+
+    // Update compact map filter chips & counts
+    function updateFilterChipsUI() {
+      const assignedIds = new Set(assignedTrees.map(t => t.id));
+      const waterCount = trees.filter(t => getTreeMarkerMeta(t, assignedIds.has(t.id)).key === 'alert').length;
+
+      const squadLabel = document.getElementById('chipSquadLabel');
+      if (squadLabel) squadLabel.textContent = `My Squad (${assignedTrees.length})`;
+
+      const waterCountEl = document.getElementById('chipWaterCount');
+      if (waterCountEl) {
+        waterCountEl.textContent = waterCount;
+        waterCountEl.classList.toggle('hidden', waterCount === 0);
+      }
+
+      const chipAll = document.getElementById('chipAll');
+      const chipSquad = document.getElementById('chipSquad');
+      const chipWater = document.getElementById('chipWater');
+      if (chipAll) {
+        chipAll.classList.toggle('active', activeMapFilter === 'all');
+        chipAll.setAttribute('aria-selected', String(activeMapFilter === 'all'));
+      }
+      if (chipSquad) {
+        chipSquad.classList.toggle('active', activeMapFilter === 'squad');
+        chipSquad.setAttribute('aria-selected', String(activeMapFilter === 'squad'));
+      }
+      if (chipWater) {
+        chipWater.classList.toggle('active-water', activeMapFilter === 'water');
+        chipWater.setAttribute('aria-selected', String(activeMapFilter === 'water'));
+      }
+    }
+
+    // Filter map markers by chip selection
+    function setMapFilter(filter) {
+      activeMapFilter = filter;
+      const assignedIds = new Set(assignedTrees.map(t => t.id));
+      const visibleTrees = trees.filter(tree => {
+        const isAssigned = assignedIds.has(tree.id);
+        if (filter === 'squad') return isAssigned;
+        if (filter === 'water') return getTreeMarkerMeta(tree, isAssigned).key === 'alert';
+        return true;
+      });
+
+      if (selectedTreeId && !visibleTrees.some(t => t.id === selectedTreeId)) {
+        selectedTreeId = null;
+      }
+
+      renderMapData();
+
+      if (map && visibleTrees.length > 0) {
+        const bounds = L.latLngBounds(visibleTrees.map(t => [t.lat, t.lng]));
+        if (filter === 'squad') bounds.extend([userLocation.lat, userLocation.lng]);
+        map.fitBounds(bounds, {
+          paddingTopLeft: [40, 120],
+          paddingBottomRight: [40, 290],
+          maxZoom: 17,
+          animate: true,
+          duration: 0.45
+        });
+      } else if (filter === 'water' && visibleTrees.length === 0) {
+        showToast('All neighborhood trees look hydrated!');
+      }
+    }
+
+    // Open glassmorphism Tree Inspector Card for any tapped tree
+    function selectTree(treeId) {
+      const tree = trees.find(t => t.id === treeId);
+      if (!tree) return;
+      selectedTreeId = treeId;
+
+      markerByTreeId.forEach((marker, id) => {
+        const el = marker.getElement();
+        if (el) el.classList.toggle('is-active', id === treeId);
+      });
+
+      if (map) {
+        const pt = map.project([tree.lat, tree.lng], map.getZoom());
+        pt.y += 92; // Center tree cleanly in open viewport above bottom glass card
+        map.panTo(map.unproject(pt, map.getZoom()), { animate: true, duration: 0.4 });
+      }
+
+      renderTreeInspector(true);
+    }
+
+    function closeTreeInspector() {
+      selectedTreeId = null;
+      markerByTreeId.forEach(marker => {
+        const el = marker.getElement();
+        if (el) el.classList.remove('is-active');
+      });
+      renderTreeInspector(false);
+    }
+
+    function renderTreeInspector(animateReveal = false) {
+      const onboardingCard = document.getElementById('onboardingCard');
+      const inspectorCard = document.getElementById('treeInspectorCard');
+      if (!onboardingCard || !inspectorCard) return;
+
+      const tree = selectedTreeId ? trees.find(t => t.id === selectedTreeId) : null;
+      if (!tree) {
+        inspectorCard.classList.add('hidden');
+        inspectorCard.classList.remove('flex');
+        onboardingCard.classList.remove('hidden');
+        return;
+      }
+
+      onboardingCard.classList.add('hidden');
+      inspectorCard.classList.remove('hidden');
+      inspectorCard.classList.add('flex');
+      if (animateReveal) {
+        inspectorCard.classList.remove('tree-sheet-enter');
+        void inspectorCard.offsetWidth;
+        inspectorCard.classList.add('tree-sheet-enter');
+      }
+
+      const assignedIds = new Set(assignedTrees.map(t => t.id));
+      const isAssigned = assignedIds.has(tree.id);
+      const isVerified = state.verifiedIds.includes(tree.id);
+      const isWaterReq = state.waterRequestedIds.includes(tree.id);
+      const meta = getTreeMarkerMeta(tree, isAssigned);
+      const dist = Math.round(distanceFeet(userLocation.lat, userLocation.lng, tree.lat, tree.lng));
+
+      const scopeBadge = document.getElementById('inspectorScopeBadge');
+      scopeBadge.textContent = `${isAssigned ? 'Your Squad' : 'Heritage District'} · ${dist} ft`;
+      if (isAssigned) {
+        scopeBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.12em] bg-[#fbbf24]/14 border border-[#fbbf24]/35 text-[#fbbf24]';
+      } else {
+        scopeBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.12em] bg-white/[0.06] border border-white/15 text-[#94a399]';
+      }
+
+      const statusBadge = document.getElementById('inspectorStatusBadge');
+      statusBadge.style.background = meta.badgeBg;
+      statusBadge.style.borderColor = meta.badgeBorder;
+      statusBadge.style.color = meta.color;
+      statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${meta.color};"></span><span>${meta.label}</span>`;
+
+      document.getElementById('inspectorName').textContent = tree.name;
+      document.getElementById('inspectorSpeciesStreet').textContent = `${tree.species} · ${tree.street}`;
+      document.getElementById('inspectorDbh').textContent = `${tree.dbh_in}" DBH · ${getDbhSizeLabel(tree.dbh_in)}`;
+      document.getElementById('inspectorCo2').textContent = `${Number(tree.co2_lbs_yr).toFixed(1)} lbs / yr`;
+
+      const healthSummary = isWaterReq
+        ? 'Watering requested · Neighbors notified'
+        : isVerified
+          ? 'Verified thriving · Canopy check complete'
+          : (tree.status || 'Active street canopy');
+      document.getElementById('inspectorHealthText').textContent = healthSummary;
+
+      const verifyBtn = document.getElementById('inspectorVerifyBtn');
+      const verifyBtnText = document.getElementById('inspectorVerifyBtnText');
+      if (isVerified && !isWaterReq) {
+        verifyBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#34d399] text-[#05120c] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(52,211,153,0.3)]';
+        verifyBtnText.textContent = '✓ Verified Thriving';
+      } else {
+        verifyBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#34d399]/16 hover:bg-[#34d399]/24 border border-[#34d399]/45 text-[#f5f2eb] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5';
+        verifyBtnText.textContent = isVerified ? '✓ Confirm Thriving' : '✓ Confirm Thriving (+50 XP)';
+      }
+
+      const waterBtn = document.getElementById('inspectorWaterBtn');
+      const waterBtnText = document.getElementById('inspectorWaterBtnText');
+      if (isWaterReq) {
+        waterBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#f59e0b]/18 border border-[#fbbf24]/50 text-[#fde68a] font-semibold text-[12.5px] btn-press flex items-center justify-center gap-1.5';
+        waterBtnText.textContent = '💧 Watering Requested · Neighbors Notified';
+      } else {
+        waterBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/14 text-[#f5f2eb] font-medium text-[12.5px] btn-press flex items-center justify-center gap-1.5';
+        waterBtnText.textContent = '💧 Request Watering';
+      }
     }
 
     // Render markers, user pin, and dashed lines
@@ -683,16 +1248,27 @@
       if (!map) return;
       markersLayer.clearLayers();
       linesLayer.clearLayers();
+      markerByTreeId.clear();
 
       computeAssignedTrees();
       const assignedIds = new Set(assignedTrees.map(t => t.id));
 
-      // Draw dashed gold-emerald lines to 3 assigned trees
+      const visibleTrees = trees.filter(tree => {
+        const isAssigned = assignedIds.has(tree.id);
+        if (activeMapFilter === 'squad') return isAssigned;
+        if (activeMapFilter === 'water') return getTreeMarkerMeta(tree, isAssigned).key === 'alert';
+        return true;
+      });
+      const visibleIds = new Set(visibleTrees.map(t => t.id));
+
+      // Draw dashed lines to visible assigned trees
       assignedTrees.forEach(tree => {
+        if (!visibleIds.has(tree.id)) return;
+        const meta = getTreeMarkerMeta(tree, true);
         L.polyline(
           [[userLocation.lat, userLocation.lng], [tree.lat, tree.lng]],
           {
-            color: state.verifiedIds.includes(tree.id) ? '#34d399' : '#fbbf24',
+            color: meta.key === 'alert' ? '#f59e0b' : '#34d399',
             weight: 2,
             opacity: 0.78,
             dashArray: '5, 6',
@@ -701,34 +1277,38 @@
         ).addTo(linesLayer);
       });
 
-      // Draw all trees
-      trees.forEach(tree => {
+      // Draw filtered trees with custom botanical canopy DivIcons
+      visibleTrees.forEach(tree => {
         const isAssigned = assignedIds.has(tree.id);
-        const isVerified = state.verifiedIds.includes(tree.id);
-        const dotClass = isVerified ? 'tree-dot assigned verified' : isAssigned ? 'tree-dot assigned' : 'tree-dot';
+        const isSelected = selectedTreeId === tree.id;
+        const meta = getTreeMarkerMeta(tree, isAssigned);
+        const canopySize = getCanopyDiameterPx(tree.dbh_in);
+        const hitSize = isAssigned ? 38 : 32;
 
         const icon = L.divIcon({
-          className: '',
-          html: `<div class="tree-dot-wrapper">${isAssigned ? '<div class="tree-pulse"></div>' : ''}<div class="${dotClass}"></div></div>`,
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
+          className: `tree-marker-icon${isSelected ? ' is-active' : ''}`,
+          html: `
+            <div class="tree-marker status-${meta.key}${isAssigned ? ' is-assigned' : ''}" style="--canopy-size:${canopySize}px;">
+              <div class="tree-canopy-glow"></div>
+              ${meta.key === 'alert' ? '<div class="tree-alert-ring"></div>' : ''}
+              ${isAssigned ? '<div class="tree-assigned-pulse"></div>' : ''}
+              <div class="tree-core">${LEAF_SVG}</div>
+            </div>
+          `,
+          iconSize: [hitSize, hitSize],
+          iconAnchor: [hitSize / 2, hitSize / 2]
         });
 
-        const dist = Math.round(distanceFeet(userLocation.lat, userLocation.lng, tree.lat, tree.lng));
-        const popupHtml = `
-          <div style="min-width:160px;padding:2px;">
-            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:${isAssigned ? '#fbbf24' : '#34d399'};font-weight:600;margin-bottom:2px;">
-              ${isAssigned ? 'Your Squad' : 'Heritage District'} · ${dist} ft
-            </div>
-            <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:#f5f2eb;margin-bottom:2px;">${tree.name}</div>
-            <div style="font-size:11.5px;color:#94a399;">${tree.species} · ${tree.dbh_in}" DBH</div>
-            <div style="font-size:11px;color:#94a399;margin-top:2px;">${tree.street}</div>
-          </div>
-        `;
-
-        L.marker([tree.lat, tree.lng], { icon })
-          .bindPopup(popupHtml)
+        const zIndexOffset = isAssigned ? 300 : meta.key === 'alert' ? 150 : meta.key === 'thriving' ? 100 : 0;
+        const marker = L.marker([tree.lat, tree.lng], { icon, zIndexOffset })
           .addTo(markersLayer);
+
+        marker.on('click', e => {
+          L.DomEvent.stopPropagation(e);
+          selectTree(tree.id);
+        });
+
+        markerByTreeId.set(tree.id, marker);
       });
 
       // User pin
@@ -741,7 +1321,9 @@
       });
       userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon, zIndexOffset: 500 }).addTo(map);
 
+      updateFilterChipsUI();
       updateOnboardingSummary();
+      renderTreeInspector(false);
       updateDashboardUI();
     }
 
@@ -831,10 +1413,18 @@
       updateDashboardUI();
     }
 
+    function pulseHeaderCounters() {
+      const pill = document.getElementById('headerImpactPill');
+      if (!pill) return;
+      pill.classList.remove('stat-pop');
+      void pill.offsetWidth;
+      pill.classList.add('stat-pop');
+    }
+
     function updateDashboardUI() {
       if (assignedTrees.length === 0) return;
 
-      const totalCo2 = assignedTrees.reduce((sum, t) => sum + Number(t.co2_lbs_yr || 0), 0) + liveCo2Offset;
+      const totalCo2 = getTotalCo2();
       const totalStorm = assignedTrees.reduce((sum, t) => sum + Number(t.stormwater_gal_yr || 0), 0);
       const totalCool = assignedTrees.reduce((sum, t) => sum + Number(t.cooling_f || 0), 0);
 
@@ -844,13 +1434,22 @@
       document.getElementById('shareCo2Stat').textContent = Math.floor(totalCo2).toString();
       document.getElementById('squadCountBadge').textContent = `${assignedTrees.length} trees assigned`;
 
+      const headerCo2 = document.getElementById('headerCo2');
+      const headerXp = document.getElementById('headerXp');
+      if (headerCo2) headerCo2.textContent = totalCo2.toFixed(1);
+      if (headerXp) headerXp.textContent = state.xp.toString();
+
       // Rank logic
       const hasVerified = state.verifiedIds.length > 0;
-      const rankLabel = hasVerified ? 'Top 4% in 94086' : 'Top 6% in 94086';
-      const shareHeadline = hasVerified ? 'TOP 4%' : 'TOP 6%';
-      const progressPct = Math.min(100, Math.round((state.xp / 500) * 100));
+      const isLvl3 = state.xp >= 500;
+      const rankLabel = isLvl3 ? 'Top 2% in 94086' : hasVerified ? 'Top 4% in 94086' : 'Top 6% in 94086';
+      const shareHeadline = isLvl3 ? 'TOP 2%' : hasVerified ? 'TOP 4%' : 'TOP 6%';
+      const xpCap = isLvl3 ? 1000 : 500;
+      const progressPct = Math.min(100, Math.round((state.xp / xpCap) * 100));
 
-      document.getElementById('xpText').textContent = `${state.xp} / 500 XP`;
+      const rankTitleEl = document.getElementById('rankTitle');
+      if (rankTitleEl) rankTitleEl.textContent = isLvl3 ? 'Rank: Canopy Guardian (Lvl 3)' : 'Rank: Shade Keeper (Lvl 2)';
+      document.getElementById('xpText').textContent = `${state.xp} / ${xpCap} XP`;
       document.getElementById('rankBadge').textContent = rankLabel;
       document.getElementById('rankProgress').style.width = `${progressPct}%`;
       document.getElementById('shareRankHeadline').textContent = shareHeadline;
@@ -860,24 +1459,29 @@
       document.getElementById('activeTreeName').textContent = tree.name;
       document.getElementById('treeIndexPill').textContent = `${activeTreeIndex + 1} / ${assignedTrees.length}`;
       document.getElementById('activeTreeMeta').textContent = `${tree.species} · ${tree.street} · ${tree.dbh_in}" DBH`;
-      document.getElementById('activeTreeStatusPill').textContent = tree.status || 'Active';
 
       const isVerified = state.verifiedIds.includes(tree.id);
+      const isWaterReq = state.waterRequestedIds.includes(tree.id);
+      document.getElementById('activeTreeStatusPill').textContent = isWaterReq
+        ? 'Watering requested · Neighbors notified'
+        : isVerified
+          ? 'Verified thriving · Streak active'
+          : (tree.status || 'Active');
+
       const verifyBtn = document.getElementById('verifyBtn');
       const verifyBtnText = document.getElementById('verifyBtnText');
-      if (isVerified) {
+      if (isVerified && !isWaterReq) {
         verifyBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-[#34d399] text-[#05120c] font-semibold text-[13.5px] btn-press flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(52,211,153,0.3)]';
         verifyBtnText.textContent = '✓ Verified · Streak Active';
       } else {
         verifyBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-[#34d399]/14 hover:bg-[#34d399]/22 border border-[#34d399]/40 text-[#f5f2eb] font-semibold text-[13.5px] btn-press flex items-center justify-center gap-2';
-        verifyBtnText.textContent = '✓ Confirm Still Thriving (+50 XP)';
+        verifyBtnText.textContent = isVerified ? '✓ Confirm Still Thriving' : '✓ Confirm Still Thriving (+50 XP)';
       }
 
-      const isWaterReq = state.waterRequestedIds.includes(tree.id);
       const waterBtn = document.getElementById('waterBtn');
       const waterBtnText = document.getElementById('waterBtnText');
       if (isWaterReq) {
-        waterBtn.className = 'w-full py-3 px-4 rounded-2xl bg-[#34d399]/10 border border-[#34d399]/35 text-[#34d399] font-medium text-[12.5px] btn-press flex items-center justify-center gap-2';
+        waterBtn.className = 'w-full py-3 px-4 rounded-2xl bg-[#f59e0b]/15 border border-[#fbbf24]/45 text-[#fde68a] font-medium text-[12.5px] btn-press flex items-center justify-center gap-2';
         waterBtnText.textContent = '💧 Help requested · Neighbors notified';
       } else {
         waterBtn.className = 'w-full py-3 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-[#f5f2eb] font-medium text-[13px] btn-press flex items-center justify-center gap-2';
@@ -885,37 +1489,95 @@
       }
     }
 
-    function confirmThriving() {
-      const tree = assignedTrees[activeTreeIndex];
+    function getTreeCanvasOrigin(tree) {
+      if (currentScreen === 1 && map && tree) {
+        const pt = map.latLngToContainerPoint([tree.lat, tree.lng]);
+        if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+          return { x: pt.x, y: pt.y };
+        }
+      }
+      return null;
+    }
+
+    // Unified 1-tap Confirm Thriving for any tree (map inspector or dashboard)
+    function confirmTreeThriving(treeId) {
+      const tree = trees.find(t => t.id === treeId);
       if (!tree) return;
-      if (state.verifiedIds.includes(tree.id)) {
+
+      const wasWaterReq = state.waterRequestedIds.includes(tree.id);
+      const alreadyVerified = state.verifiedIds.includes(tree.id);
+
+      if (alreadyVerified && !wasWaterReq) {
         showToast(`${tree.name} already verified!`);
         return;
       }
-      state.verifiedIds.push(tree.id);
-      state.xp = Math.min(500, state.xp + 50);
+
+      if (wasWaterReq) {
+        state.waterRequestedIds = state.waterRequestedIds.filter(id => id !== tree.id);
+      }
+
+      if (!alreadyVerified) {
+        state.verifiedIds.push(tree.id);
+        state.xp += 50;
+        state.bonusCo2 = Number(((state.bonusCo2 || 0) + 2.5).toFixed(2));
+        showToast(`+50 XP · +2.5 lbs CO₂ · ${tree.name} thriving!`);
+      } else {
+        showToast(`${tree.name} marked thriving again!`);
+      }
+
       saveState();
-      launchConfetti();
-      showToast(`+50 XP! You're now Top 4% in 94086`);
+      launchConfetti('thriving', getTreeCanvasOrigin(tree));
+      pulseHeaderCounters();
       renderMapData();
+    }
+
+    // Unified 1-tap Request Watering for any tree (map inspector or dashboard)
+    function requestTreeWatering(treeId) {
+      const tree = trees.find(t => t.id === treeId);
+      if (!tree) return;
+
+      if (state.waterRequestedIds.includes(tree.id)) {
+        showToast(`Watering already requested for ${tree.name}`);
+        return;
+      }
+
+      state.waterRequestedIds.push(tree.id);
+      state.xp += 15;
+      state.bonusCo2 = Number(((state.bonusCo2 || 0) + 0.8).toFixed(2));
+      saveState();
+      launchConfetti('water', getTreeCanvasOrigin(tree));
+      pulseHeaderCounters();
+      showToast(`💧 Watering alert sent · +15 XP · +0.8 lbs CO₂`);
+      renderMapData();
+    }
+
+    function confirmSelectedTreeThriving() {
+      if (selectedTreeId) confirmTreeThriving(selectedTreeId);
+    }
+
+    function requestSelectedTreeWatering() {
+      if (selectedTreeId) requestTreeWatering(selectedTreeId);
+    }
+
+    function confirmThriving() {
+      const tree = assignedTrees[activeTreeIndex];
+      if (tree) confirmTreeThriving(tree.id);
     }
 
     function requestWatering() {
       const tree = assignedTrees[activeTreeIndex];
-      if (!tree || state.waterRequestedIds.includes(tree.id)) return;
-      state.waterRequestedIds.push(tree.id);
-      saveState();
-      showToast(`Watering request sent for ${tree.name}`);
-      updateDashboardUI();
+      if (tree) requestTreeWatering(tree.id);
     }
 
     // Live ticking CO2 counter every 2.5s
     setInterval(() => {
       liveCo2Offset += 0.01;
       if (assignedTrees.length > 0) {
-        const totalCo2 = assignedTrees.reduce((sum, t) => sum + Number(t.co2_lbs_yr || 0), 0) + liveCo2Offset;
+        const totalCo2 = getTotalCo2();
         document.getElementById('co2Counter').textContent = totalCo2.toFixed(2);
         document.getElementById('shareCo2Stat').textContent = Math.floor(totalCo2).toString();
+        const headerCo2 = document.getElementById('headerCo2');
+        if (headerCo2) headerCo2.textContent = totalCo2.toFixed(1);
       }
     }, 2500);
 
@@ -940,48 +1602,56 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
-    // Confetti / Leaf Particle Burst
-    function launchConfetti() {
+    // Subtle Leaf & Gold Particle Burst (originates at tapped tree marker when on map)
+    let particleAnimId = null;
+    function launchConfetti(variant = 'thriving', origin = null) {
       const canvas = document.getElementById('confettiCanvas');
       const frame = document.getElementById('phoneFrame');
       canvas.width = frame.clientWidth;
       canvas.height = frame.clientHeight;
       const ctx = canvas.getContext('2d');
+      if (particleAnimId) cancelAnimationFrame(particleAnimId);
 
-      const colors = ['#34d399', '#fbbf24', '#10b981', '#f5f2eb', '#6ee7b7'];
+      const palettes = {
+        thriving: ['#34d399', '#fbbf24', '#6ee7b7', '#fde68a', '#f5f2eb'],
+        water: ['#fbbf24', '#f59e0b', '#fde68a', '#34d399', '#f5f2eb']
+      };
+      const colors = palettes[variant] || palettes.thriving;
+      const isMarkerBurst = Boolean(origin);
+      const count = isMarkerBurst ? 26 : 36;
       const particles = [];
-      const ox = canvas.width / 2;
-      const oy = canvas.height * 0.56;
+      const ox = origin ? origin.x : canvas.width / 2;
+      const oy = origin ? origin.y : canvas.height * 0.56;
 
-      for (let i = 0; i < 46; i++) {
-        const angle = (Math.PI * 2 * i) / 46 + (Math.random() - 0.5) * 0.4;
-        const speed = 4 + Math.random() * 6.5;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = (isMarkerBurst ? 2.2 : 3.6) + Math.random() * (isMarkerBurst ? 3.8 : 5.2);
         particles.push({
           x: ox, y: oy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 3.2,
-          size: 4 + Math.random() * 5,
+          vy: Math.sin(angle) * speed - (isMarkerBurst ? 1.8 : 2.8),
+          size: (isMarkerBurst ? 3.2 : 4) + Math.random() * 3.8,
           color: colors[i % colors.length],
           rot: Math.random() * 360,
-          rotV: (Math.random() - 0.5) * 10,
-          isLeaf: i % 3 === 0
+          rotV: (Math.random() - 0.5) * 9,
+          isLeaf: i % 2 === 0
         });
       }
 
+      const duration = isMarkerBurst ? 850 : 1000;
       let start = null;
       function step(ts) {
         if (!start) start = ts;
         const elapsed = ts - start;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.22;
-          p.rot += p.rotV;
-          const alpha = Math.max(0, 1 - elapsed / 1050);
-          if (alpha > 0) {
-            alive = true;
+        const alpha = Math.max(0, 1 - elapsed / duration);
+        if (alpha > 0) {
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.985;
+            p.vy += 0.14;
+            p.rot += p.rotV;
             ctx.save();
             ctx.globalAlpha = alpha;
             ctx.translate(p.x, p.y);
@@ -989,18 +1659,22 @@
             ctx.fillStyle = p.color;
             if (p.isLeaf) {
               ctx.beginPath();
-              ctx.ellipse(0, 0, p.size * 1.1, p.size * 0.55, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 0, p.size * 1.15, p.size * 0.52, 0, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+              ctx.fill();
             }
             ctx.restore();
           }
+          particleAnimId = requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particleAnimId = null;
         }
-        if (alive) requestAnimationFrame(step);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      requestAnimationFrame(step);
+      particleAnimId = requestAnimationFrame(step);
     }
 
     window.onload = function () {

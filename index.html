@@ -16,9 +16,9 @@
   <meta name="apple-mobile-web-app-title" content="CANOPY" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet CSS & JS for real interactive dark-mode maps -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- MapLibre GL JS for crisp dark vector maps -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <!-- Editorial Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -120,49 +120,57 @@
       transform: translateY(0) scale(1);
     }
 
-    /* Leaflet Dark Botanical Overrides */
-    .leaflet-container {
-      background: #090d0a !important;
+    /* MapLibre GL High-Contrast Botanical Overrides (OpenFreeMap Liberty) */
+    .maplibregl-map {
+      background: #e8e6df !important;
       font-family: 'Inter', sans-serif !important;
     }
-    .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%);
+    .maplibregl-canvas {
+      outline: none;
     }
-    .leaflet-control-attribution {
-      background: rgba(9, 13, 10, 0.72) !important;
-      color: rgba(148, 163, 153, 0.65) !important;
+    .maplibregl-ctrl-attrib {
+      background: rgba(255, 255, 255, 0.82) !important;
+      color: #1e293b !important;
       font-size: 9px !important;
-      padding: 2px 6px !important;
-      border-radius: 6px 0 0 0 !important;
+      line-height: 1.3 !important;
+      border: 1px solid rgba(15, 23, 42, 0.12) !important;
+      border-radius: 999px !important;
+      padding: 2px 8px !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     }
-    .leaflet-control-attribution a {
-      color: rgba(52, 211, 153, 0.7) !important;
+    .maplibregl-ctrl-attrib.maplibregl-compact {
+      padding: 0 !important;
+      min-height: 22px;
+      background: rgba(255, 255, 255, 0.84) !important;
     }
-    .leaflet-popup-content-wrapper {
-      background: rgba(17, 24, 19, 0.96) !important;
-      color: #f5f2eb !important;
-      border: 1px solid rgba(52, 211, 153, 0.35) !important;
-      border-radius: 14px !important;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+    .maplibregl-ctrl-attrib.maplibregl-compact-show {
+      padding: 2px 26px 2px 10px !important;
     }
-    .leaflet-popup-tip {
-      background: rgba(17, 24, 19, 0.96) !important;
+    .maplibregl-ctrl-attrib a {
+      color: #0f766e !important;
+      font-weight: 500;
     }
-    .leaflet-popup-close-button {
-      color: #94a399 !important;
+    .maplibregl-ctrl-attrib-button {
+      background-color: transparent !important;
+      opacity: 0.75;
+    }
+    .maplibregl-ctrl-bottom-right {
+      z-index: 15;
+      margin: 0 6px 2px 0;
     }
 
-    /* Custom Botanical Canopy DivIcon Markers (Zoom-dependent 2D Canopy <-> 3D Liquid Tree) */
-    .leaflet-marker-icon.tree-marker-icon {
+    /* Custom Botanical Canopy DOM Markers (Zoom-dependent 2D Canopy <-> 3D Liquid Tree) */
+    .maplibregl-marker.tree-marker-icon {
       background: transparent;
       border: none;
       overflow: visible !important;
       transition: z-index 0s;
     }
-    .leaflet-marker-icon.tree-marker-icon:hover,
-    .leaflet-marker-icon.tree-marker-icon.is-active {
-      z-index: 850 !important;
+    .maplibregl-marker.tree-marker-icon:hover,
+    .maplibregl-marker.tree-marker-icon.is-active {
+      z-index: 120 !important;
     }
 
     .tree-marker {
@@ -223,42 +231,43 @@
     .tree-marker.status-thriving .tree-canopy-glow {
       background: radial-gradient(
         circle,
-        rgba(45, 212, 191, 0.38) 0%,
-        rgba(52, 211, 153, 0.24) 46%,
-        rgba(16, 185, 129, 0.08) 72%,
+        rgba(16, 185, 129, 0.44) 0%,
+        rgba(45, 212, 191, 0.24) 48%,
+        rgba(16, 185, 129, 0.08) 74%,
         transparent 100%
       );
-      border: 1px solid rgba(52, 211, 153, 0.42);
+      border: 1.5px solid rgba(5, 150, 105, 0.62);
       box-shadow:
-        inset 0 0 14px rgba(45, 212, 191, 0.2),
-        0 0 18px rgba(52, 211, 153, 0.2);
+        inset 0 0 12px rgba(45, 212, 191, 0.25),
+        0 2px 12px rgba(5, 150, 105, 0.28);
     }
 
     /* Status: Needs Water / Alert (15% Warm Amber-Brown) */
     .tree-marker.status-alert .tree-canopy-glow {
       background: radial-gradient(
         circle,
-        rgba(245, 158, 11, 0.38) 0%,
-        rgba(217, 119, 6, 0.22) 48%,
-        rgba(180, 83, 9, 0.08) 72%,
+        rgba(245, 158, 11, 0.44) 0%,
+        rgba(217, 119, 6, 0.24) 48%,
+        rgba(180, 83, 9, 0.08) 74%,
         transparent 100%
       );
-      border: 1px solid rgba(251, 191, 36, 0.46);
+      border: 1.5px solid rgba(217, 119, 6, 0.72);
       box-shadow:
-        inset 0 0 12px rgba(245, 158, 11, 0.22),
-        0 0 18px rgba(245, 158, 11, 0.22);
+        inset 0 0 12px rgba(245, 158, 11, 0.24),
+        0 2px 14px rgba(217, 119, 6, 0.3);
     }
 
     /* Status: Available / Untouched (50% Soft Aqua-Sage) */
     .tree-marker.status-available .tree-canopy-glow {
       background: radial-gradient(
         circle,
-        rgba(56, 189, 248, 0.22) 0%,
-        rgba(148, 163, 153, 0.14) 52%,
-        rgba(148, 163, 153, 0.04) 76%,
+        rgba(14, 165, 233, 0.28) 0%,
+        rgba(56, 189, 248, 0.14) 52%,
+        rgba(14, 116, 144, 0.05) 76%,
         transparent 100%
       );
-      border: 1px solid rgba(148, 197, 204, 0.28);
+      border: 1.25px solid rgba(14, 116, 144, 0.48);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
     }
 
     /* Ground pulsing rings (flat in 2D, perspective-tilted under 3D tree base) */
@@ -281,8 +290,8 @@
       width: calc(var(--canopy-size, 48px) * 0.74);
       height: calc(var(--canopy-size, 48px) * 0.74);
       border-radius: 50%;
-      border: 1.5px solid rgba(251, 191, 36, 0.92);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+      border: 2px solid rgba(217, 119, 6, 0.95);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
       pointer-events: none;
       opacity: 0;
       display: none;
@@ -292,8 +301,8 @@
       display: block;
     }
     @keyframes droughtAlertPulse {
-      0% { transform: scale(0.55); opacity: 0.92; }
-      75% { opacity: 0.22; }
+      0% { transform: scale(0.55); opacity: 0.95; }
+      75% { opacity: 0.28; }
       100% { transform: scale(1.42); opacity: 0; }
     }
 
@@ -303,15 +312,15 @@
       width: calc(var(--canopy-size, 52px) * 0.88);
       height: calc(var(--canopy-size, 52px) * 0.88);
       border-radius: 50%;
-      border: 1.5px solid rgba(245, 242, 235, 0.72);
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+      border: 2px solid rgba(5, 150, 105, 0.85);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
       pointer-events: none;
       opacity: 0;
       animation: assignedGentlePulse 3s ease-out infinite;
     }
     .tree-marker.status-alert .tree-assigned-pulse {
-      border-color: rgba(251, 191, 36, 0.82);
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+      border-color: rgba(217, 119, 6, 0.88);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.5);
       animation-delay: 0.9s;
     }
     .tree-marker.is-assigned .tree-canopy-glow {
@@ -539,20 +548,13 @@
     }
 
     .user-gps-dot {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
-      background: #f5f2eb;
-      border: 3px solid #090d0a;
-      box-shadow: 0 0 0 2px rgba(245, 242, 235, 0.5), 0 0 18px rgba(245, 242, 235, 0.8);
-    }
-
-    /* Dashed animated polyline in Leaflet SVG */
-    .leaflet-overlay-pane svg path.assigned-line {
-      animation: dashFlow 1.6s linear infinite;
-    }
-    @keyframes dashFlow {
-      to { stroke-dashoffset: -16; }
+      background: #059669;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.25), 0 3px 12px rgba(5, 150, 105, 0.55);
+      pointer-events: none;
     }
 
     /* Golden shimmer transition */
@@ -637,38 +639,55 @@
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
+    /* High-Contrast Floating Dark Glass Pills & Inspector Card */
+    .floating-pill {
+      background: rgba(15, 23, 20, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      color: #f8fafc;
+    }
+    .tree-inspector-glass {
+      background: rgba(15, 23, 20, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
     .filter-chip {
       padding: 6px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.01em;
-      color: rgba(245, 242, 235, 0.78);
-      background: rgba(17, 24, 19, 0.82);
-      border: 1px solid rgba(245, 242, 235, 0.13);
+      color: #f8fafc;
+      background: rgba(15, 23, 20, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: inline-flex;
       align-items: center;
       gap: 5px;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
     }
     .filter-chip:active {
       transform: scale(0.95);
     }
     .filter-chip.active {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: rgba(52, 211, 153, 0.58);
-      color: #f5f2eb;
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.22), 0 6px 18px rgba(0, 0, 0, 0.45);
+      background: rgba(6, 56, 40, 0.95);
+      border-color: rgba(110, 231, 183, 0.82);
+      color: #f8fafc;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26), 0 0 12px rgba(16, 185, 129, 0.28);
     }
     .filter-chip.active-water {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(69, 32, 6, 0.95);
+      border-color: rgba(251, 191, 36, 0.88);
       color: #fef3c7;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.28), 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26), 0 0 12px rgba(217, 119, 6, 0.3);
     }
 
     /* Tree Inspector Card reveal */
@@ -716,23 +735,23 @@
     <!-- Persistent Floating Top Header -->
     <header class="absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-4 pt-4 pb-2 pointer-events-none">
       <div class="flex items-center gap-2 pointer-events-auto">
-        <button id="backBtn" onclick="goBack()" class="hidden w-8 h-8 rounded-full bg-[#111813]/85 border border-white/15 backdrop-blur-md items-center justify-center text-[#f5f2eb] btn-press" aria-label="Back">
+        <button id="backBtn" onclick="goBack()" class="hidden w-8 h-8 rounded-full floating-pill items-center justify-center text-[#f8fafc] btn-press" aria-label="Back">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
         </button>
-        <div class="px-3 py-1.5 rounded-full bg-[#111813]/85 border border-white/12 backdrop-blur-md flex items-center gap-1.5 shadow-lg">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399]"></span>
-          <span class="text-[11px] font-semibold tracking-[0.18em] text-[#f5f2eb] uppercase">CANOPY</span>
-          <span class="text-[10px] text-[#94a399] font-medium">· 94086</span>
+        <div class="px-3 py-1.5 rounded-full floating-pill flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#34d399]"></span>
+          <span class="text-[11px] font-semibold tracking-[0.18em] text-[#f8fafc] uppercase">CANOPY</span>
+          <span class="text-[10px] text-[#cbd5e1] font-medium">· 94086</span>
         </div>
       </div>
 
       <!-- Live CO2 & XP Pill -->
-      <button id="headerImpactPill" onclick="goToScreen(2)" class="pointer-events-auto px-2.5 py-1.5 rounded-full bg-[#111813]/85 border border-white/12 backdrop-blur-md flex items-center gap-2 shadow-lg btn-press" title="Open Canopy Dashboard">
-        <span class="text-[10.5px] font-semibold text-[#34d399] tabular-nums"><span id="headerCo2">142.5</span> lbs</span>
-        <span class="w-px h-3 bg-white/15"></span>
-        <span class="text-[10.5px] font-semibold text-[#fbbf24] tabular-nums"><span id="headerXp">390</span> XP</span>
+      <button id="headerImpactPill" onclick="goToScreen(2)" class="pointer-events-auto px-3 py-1.5 rounded-full floating-pill flex items-center gap-2 btn-press" title="Open Canopy Dashboard">
+        <span class="text-[11px] font-semibold text-[#6ee7b7] tabular-nums"><span id="headerCo2">142.5</span> lbs</span>
+        <span class="w-px h-3 bg-white/20"></span>
+        <span class="text-[11px] font-semibold text-[#fbbf24] tabular-nums"><span id="headerXp">390</span> XP</span>
       </button>
     </header>
 
@@ -740,12 +759,8 @@
          SCREEN 1: FULL HERITAGE DISTRICT MAP
     =========================================== -->
     <section id="screen1" class="screen active">
-      <!-- Real Interactive Dark-Mode Leaflet Map -->
+      <!-- Real Interactive MapLibre GL Vector Map (OpenFreeMap Liberty) -->
       <div id="sunnyvaleMap" class="absolute inset-0 w-full h-full z-0"></div>
-
-      <!-- Subtle top/bottom vignette for legibility -->
-      <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#090d0a]/92 via-[#090d0a]/55 to-transparent pointer-events-none z-10"></div>
-      <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#090d0a]/85 to-transparent pointer-events-none z-10"></div>
 
       <!-- Compact Filter Chips Above Map -->
       <div class="absolute top-[58px] left-4 right-4 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto" role="tablist" aria-label="Filter trees on map">
@@ -753,7 +768,7 @@
           <span>All Trees</span>
         </button>
         <button type="button" id="chipSquad" onclick="setMapFilter('squad')" class="filter-chip" role="tab" aria-selected="false">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7]"></span>
           <span id="chipSquadLabel">My Squad (3)</span>
         </button>
         <button type="button" id="chipWater" onclick="setMapFilter('water')" class="filter-chip" role="tab" aria-selected="false">
@@ -764,16 +779,16 @@
       </div>
 
       <!-- Bottom Floating Overlay Stack (Zoom/GPS Controls + Tree Inspector Card) -->
-      <div class="mt-auto relative z-20 px-4 pb-5 pt-2 flex flex-col gap-2.5 pointer-events-none">
+      <div class="mt-auto relative z-20 px-4 pb-8 pt-2 flex flex-col gap-2.5 pointer-events-none">
         <!-- Floating Map Controls (Zoom +/- & GPS) -->
         <div class="flex items-end justify-between pointer-events-none">
-          <div class="pointer-events-auto flex items-center gap-1 p-1 rounded-full bg-[#111813]/88 border border-white/14 backdrop-blur-md shadow-xl">
-            <button type="button" onclick="adjustMapZoom(-1)" class="w-7 h-7 rounded-full hover:bg-white/10 text-[#f5f2eb] flex items-center justify-center btn-press text-sm font-semibold" aria-label="Zoom out to 2D canopy view">−</button>
-            <span id="zoomModeBadge" class="px-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#2dd4bf]">3D</span>
-            <button type="button" onclick="adjustMapZoom(1)" class="w-7 h-7 rounded-full hover:bg-white/10 text-[#f5f2eb] flex items-center justify-center btn-press text-sm font-semibold" aria-label="Zoom in to 3D tree view">+</button>
+          <div class="pointer-events-auto flex items-center gap-1 p-1 rounded-full floating-pill">
+            <button type="button" onclick="adjustMapZoom(-1)" class="w-7 h-7 rounded-full hover:bg-white/10 text-[#f8fafc] flex items-center justify-center btn-press text-sm font-semibold" aria-label="Zoom out to 2D canopy view">−</button>
+            <span id="zoomModeBadge" class="px-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#6ee7b7]">3D</span>
+            <button type="button" onclick="adjustMapZoom(1)" class="w-7 h-7 rounded-full hover:bg-white/10 text-[#f8fafc] flex items-center justify-center btn-press text-sm font-semibold" aria-label="Zoom in to 3D tree view">+</button>
           </div>
-          <button onclick="useMyGPS()" id="gpsBtn" class="pointer-events-auto px-3 py-2 rounded-full bg-[#111813]/90 border border-white/15 backdrop-blur-md text-[11.5px] font-medium text-[#f5f2eb] flex items-center gap-1.5 btn-press shadow-xl">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <button onclick="useMyGPS()" id="gpsBtn" class="pointer-events-auto px-3.5 py-2 rounded-full floating-pill text-[11.5px] font-semibold text-[#f8fafc] flex items-center gap-1.5 btn-press">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
             </svg>
             <span id="gpsBtnText">Use My GPS</span>
@@ -781,7 +796,7 @@
         </div>
 
         <!-- Interactive Dark Glassmorphism Tree Inspector Card -->
-        <div id="treeInspectorCard" class="hidden pointer-events-auto rounded-[28px] p-4 bg-[#111813]/92 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.82)] flex-col gap-2.5">
+        <div id="treeInspectorCard" class="hidden pointer-events-auto rounded-[28px] p-4 tree-inspector-glass flex-col gap-2.5">
           <!-- Header Badges + Close -->
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
@@ -1090,10 +1105,10 @@
       bonusCo2: 0
     };
 
-    // Leaflet map references
+    // MapLibre GL map references
     let map = null;
-    let markersLayer = null;
-    let linesLayer = null;
+    let mapStyleReady = false;
+    let pendingSquadGeoJson = null;
     let userMarker = null;
     let markerByTreeId = new Map();
 
@@ -1140,28 +1155,34 @@
       if (activeTreeIndex >= assignedTrees.length) activeTreeIndex = 0;
     }
 
-    // Initialize Leaflet map
+    // Initialize MapLibre GL JS crisp vector map (OpenFreeMap Liberty)
     function initMap() {
-      map = L.map('sunnyvaleMap', {
-        center: [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng],
+      map = new maplibregl.Map({
+        container: 'sunnyvaleMap',
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat], // [lng, lat]
         zoom: 17,
-        zoomControl: false,
-        attributionControl: true
+        minZoom: 13,
+        maxZoom: 20,
+        attributionControl: false
       });
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
-      }).addTo(map);
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
-      linesLayer = L.layerGroup().addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
+      map.on('load', () => {
+        mapStyleReady = true;
+        ensureSquadLineLayer();
+        if (pendingSquadGeoJson) {
+          updateSquadLinesSource(pendingSquadGeoJson);
+        }
+      });
 
       map.on('click', () => {
         if (selectedTreeId) closeTreeInspector();
       });
 
-      map.on('zoomend zoom', syncMapZoomMode);
+      map.on('zoom', syncMapZoomMode);
+      map.on('zoomend', syncMapZoomMode);
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && selectedTreeId) closeTreeInspector();
@@ -1169,6 +1190,40 @@
 
       syncMapZoomMode();
       renderMapData();
+    }
+
+    function ensureSquadLineLayer() {
+      if (!map || !mapStyleReady) return;
+      if (!map.getSource('squad-lines')) {
+        map.addSource('squad-lines', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] }
+        });
+      }
+      if (!map.getLayer('squad-lines-layer')) {
+        map.addLayer({
+          id: 'squad-lines-layer',
+          type: 'line',
+          source: 'squad-lines',
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round'
+          },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 2.6,
+            'line-opacity': 0.88,
+            'line-dasharray': [2.5, 2.2]
+          }
+        });
+      }
+    }
+
+    function updateSquadLinesSource(geojson) {
+      if (!map || !mapStyleReady) return;
+      ensureSquadLineLayer();
+      const src = map.getSource('squad-lines');
+      if (src) src.setData(geojson);
     }
 
     // Sync zoom-dependent 2D Canopy (zoom < 17) vs 3D Liquid Tree (zoom >= 17)
@@ -1180,14 +1235,14 @@
       const badge = document.getElementById('zoomModeBadge');
       if (badge) {
         badge.textContent = is3D ? '3D' : '2D';
-        badge.style.color = is3D ? '#2dd4bf' : '#94a399';
+        badge.style.color = is3D ? '#6ee7b7' : '#cbd5e1';
       }
     }
 
     function adjustMapZoom(delta) {
       if (!map) return;
       const target = Math.max(15, Math.min(19, Math.round(map.getZoom() + delta)));
-      map.setZoom(target, { animate: true });
+      map.easeTo({ zoom: target, duration: 280 });
     }
 
     // Classify each tree's status & visible water-fill level
@@ -1392,15 +1447,22 @@
       renderMapData();
 
       if (map && visibleTrees.length > 0) {
-        const bounds = L.latLngBounds(visibleTrees.map(t => [t.lat, t.lng]));
-        if (filter === 'squad') bounds.extend([userLocation.lat, userLocation.lng]);
-        map.fitBounds(bounds, {
-          paddingTopLeft: [40, 120],
-          paddingBottomRight: [40, selectedTreeId ? 290 : 96],
-          maxZoom: 17,
-          animate: true,
-          duration: 0.45
-        });
+        if (visibleTrees.length === 1 && filter !== 'squad') {
+          map.easeTo({
+            center: [visibleTrees[0].lng, visibleTrees[0].lat],
+            zoom: 17,
+            duration: 450
+          });
+        } else {
+          const bounds = new maplibregl.LngLatBounds();
+          visibleTrees.forEach(t => bounds.extend([t.lng, t.lat]));
+          if (filter === 'squad') bounds.extend([userLocation.lng, userLocation.lat]);
+          map.fitBounds(bounds, {
+            padding: { top: 120, bottom: selectedTreeId ? 290 : 96, left: 40, right: 40 },
+            maxZoom: 17,
+            duration: 450
+          });
+        }
       } else if (filter === 'water' && visibleTrees.length === 0) {
         showToast('All neighborhood trees look hydrated!');
       }
@@ -1418,9 +1480,9 @@
       });
 
       if (map) {
-        const pt = map.project([tree.lat, tree.lng], map.getZoom());
-        pt.y += 96; // Center tree cleanly in open viewport above bottom glass card
-        map.panTo(map.unproject(pt, map.getZoom()), { animate: true, duration: 0.4 });
+        const pt = map.project([tree.lng, tree.lat]);
+        const targetCenter = map.unproject([pt.x, pt.y + 96]); // Center tree cleanly above bottom glass card
+        map.easeTo({ center: targetCenter, duration: 400 });
       }
 
       renderTreeInspector(true);
@@ -1522,6 +1584,14 @@
       }
     }
 
+    // Compute DOM z-index stacking priority for tree markers
+    function getMarkerZIndex(metaKey, isAssigned) {
+      if (isAssigned) return 40;
+      if (metaKey === 'alert') return 25;
+      if (metaKey === 'thriving') return 20;
+      return 10;
+    }
+
     // Update a single tree marker's status class in-place so the 3D liquid level animates smoothly
     function updateMarkerVisualInPlace(treeId) {
       const tree = trees.find(t => t.id === treeId);
@@ -1537,35 +1607,40 @@
       inner.classList.add(`status-${meta.key}`);
 
       const isAssigned = assignedTrees.some(t => t.id === treeId);
-      const zIndexOffset = isAssigned ? 300 : meta.key === 'alert' ? 150 : meta.key === 'thriving' ? 100 : 0;
-      marker.setZIndexOffset(zIndexOffset);
+      el.style.zIndex = String(getMarkerZIndex(meta.key, isAssigned));
       return true;
     }
 
-    // Render dashed squad lines
+    // Render dashed squad lines as a MapLibre GeoJSON line layer
     function renderSquadLines(visibleIds) {
-      if (!linesLayer) return;
-      linesLayer.clearLayers();
+      const features = [];
       assignedTrees.forEach(tree => {
         if (visibleIds && !visibleIds.has(tree.id)) return;
         const meta = getTreeMarkerMeta(tree);
-        L.polyline(
-          [[userLocation.lat, userLocation.lng], [tree.lat, tree.lng]],
-          {
-            color: meta.key === 'alert' ? '#f59e0b' : meta.key === 'thriving' ? '#2dd4bf' : '#38bdf8',
-            weight: 2,
-            opacity: 0.72,
-            dashArray: '5, 6',
-            className: 'assigned-line'
+        features.push({
+          type: 'Feature',
+          properties: {
+            color: meta.key === 'alert' ? '#d97706' : meta.key === 'thriving' ? '#059669' : '#0284c7'
+          },
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [userLocation.lng, userLocation.lat],
+              [tree.lng, tree.lat]
+            ]
           }
-        ).addTo(linesLayer);
+        });
       });
+
+      pendingSquadGeoJson = { type: 'FeatureCollection', features };
+      updateSquadLinesSource(pendingSquadGeoJson);
     }
 
-    // Render markers, user pin, and dashed lines
+    // Render markers, user pin, and dashed squad lines
     function renderMapData() {
       if (!map) return;
-      markersLayer.clearLayers();
+
+      markerByTreeId.forEach(m => m.remove());
       markerByTreeId.clear();
 
       computeAssignedTrees();
@@ -1582,7 +1657,7 @@
 
       renderSquadLines(visibleIds);
 
-      // Draw filtered trees with dual 2D Canopy + 3D Standing Liquid Tree DivIcons
+      // Draw filtered trees as MapLibre DOM Markers with dual 2D Canopy + 3D Standing Liquid Tree
       visibleTrees.forEach(tree => {
         const isAssigned = assignedIds.has(tree.id);
         const isSelected = selectedTreeId === tree.id;
@@ -1591,48 +1666,47 @@
         const tree3D = getTree3DSizePx(tree.dbh_in);
         const hitSize = isAssigned ? 38 : 34;
 
-        const icon = L.divIcon({
-          className: `tree-marker-icon${isSelected ? ' is-active' : ''}`,
-          html: `
-            <div class="tree-marker status-${meta.key}${isAssigned ? ' is-assigned' : ''}" style="--canopy-size:${canopySize}px;--tree-3d-w:${tree3D.w}px;--tree-3d-h:${tree3D.h}px;">
-              <div class="tree-ground-rings">
-                <div class="tree-alert-ring"></div>
-                ${isAssigned ? '<div class="tree-assigned-pulse"></div>' : ''}
-              </div>
-              <div class="tree-view-2d">
-                <div class="tree-canopy-glow"></div>
-                <div class="tree-core">${LEAF_SVG}</div>
-              </div>
-              <div class="tree-view-3d">
-                ${buildTree3DSvg(tree.id, isAssigned)}
-              </div>
+        const el = document.createElement('div');
+        el.className = `tree-marker-icon${isSelected ? ' is-active' : ''}`;
+        el.style.width = `${hitSize}px`;
+        el.style.height = `${hitSize}px`;
+        el.style.zIndex = String(getMarkerZIndex(meta.key, isAssigned));
+        el.innerHTML = `
+          <div class="tree-marker status-${meta.key}${isAssigned ? ' is-assigned' : ''}" style="--canopy-size:${canopySize}px;--tree-3d-w:${tree3D.w}px;--tree-3d-h:${tree3D.h}px;">
+            <div class="tree-ground-rings">
+              <div class="tree-alert-ring"></div>
+              ${isAssigned ? '<div class="tree-assigned-pulse"></div>' : ''}
             </div>
-          `,
-          iconSize: [hitSize, hitSize],
-          iconAnchor: [hitSize / 2, hitSize / 2]
-        });
+            <div class="tree-view-2d">
+              <div class="tree-canopy-glow"></div>
+              <div class="tree-core">${LEAF_SVG}</div>
+            </div>
+            <div class="tree-view-3d">
+              ${buildTree3DSvg(tree.id, isAssigned)}
+            </div>
+          </div>
+        `;
 
-        const zIndexOffset = isAssigned ? 300 : meta.key === 'alert' ? 150 : meta.key === 'thriving' ? 100 : 0;
-        const marker = L.marker([tree.lat, tree.lng], { icon, zIndexOffset })
-          .addTo(markersLayer);
-
-        marker.on('click', e => {
-          L.DomEvent.stopPropagation(e);
+        el.addEventListener('click', e => {
+          e.stopPropagation();
           selectTree(tree.id);
         });
+
+        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([tree.lng, tree.lat])
+          .addTo(map);
 
         markerByTreeId.set(tree.id, marker);
       });
 
       // User pin
-      if (userMarker) map.removeLayer(userMarker);
-      const userIcon = L.divIcon({
-        className: '',
-        html: '<div class="user-gps-dot"></div>',
-        iconSize: [14, 14],
-        iconAnchor: [7, 7]
-      });
-      userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon, zIndexOffset: 500 }).addTo(map);
+      if (userMarker) userMarker.remove();
+      const userEl = document.createElement('div');
+      userEl.className = 'user-gps-dot';
+      userEl.style.zIndex = '60';
+      userMarker = new maplibregl.Marker({ element: userEl, anchor: 'center' })
+        .setLngLat([userLocation.lng, userLocation.lat])
+        .addTo(map);
 
       syncMapZoomMode();
       updateFilterChipsUI();
@@ -1655,11 +1729,11 @@
           // If within ~2 miles of Heritage District, use real GPS; otherwise gracefully stay in Sunnyvale
           if (distFromCenter < 10560) {
             userLocation = { lat: latitude, lng: longitude };
-            map.flyTo([latitude, longitude], 17, { duration: 1 });
+            map.flyTo({ center: [longitude, latitude], zoom: 17, duration: 1000 });
             showToast('Matched to closest trees near you');
           } else {
             userLocation = { ...DEFAULT_CENTER };
-            map.flyTo([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 17, { duration: 1 });
+            map.flyTo({ center: [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat], zoom: 17, duration: 1000 });
             showToast('Outside 94086 — defaulted to S. Murphy Ave');
           }
           btnText.textContent = 'Use My GPS';
@@ -1687,9 +1761,9 @@
       } else {
         backBtn.classList.add('hidden');
         backBtn.classList.remove('flex');
-        // Ensure Leaflet tiles render cleanly when returning to Screen 1
+        // Ensure MapLibre vector canvas resizes cleanly when returning to Screen 1
         setTimeout(() => {
-          if (map) map.invalidateSize();
+          if (map) map.resize();
         }, 120);
       }
       updateDashboardUI();
@@ -1788,7 +1862,7 @@
 
     function getTreeCanvasOrigin(tree) {
       if (currentScreen === 1 && map && tree) {
-        const pt = map.latLngToContainerPoint([tree.lat, tree.lng]);
+        const pt = map.project([tree.lng, tree.lat]);
         if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
           return { x: pt.x, y: pt.y - (map.getZoom() >= 17 ? 24 : 0) };
         }

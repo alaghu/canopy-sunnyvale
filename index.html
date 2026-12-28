@@ -844,13 +844,16 @@
             </div>
           </div>
 
-          <!-- 2 Non-Duplicate 1-Tap Action Buttons -->
+          <!-- 2 Context-Aware 1-Tap Actions -->
           <div class="grid grid-cols-1 gap-1.5 pt-0.5">
-            <button type="button" id="inspectorVerifyBtn" onclick="confirmSelectedTreeThriving()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#34d399]/16 hover:bg-[#34d399]/24 border border-[#34d399]/45 text-[#f5f2eb] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5">
+            <button type="button" id="inspectorVerifyBtn" onclick="confirmSelectedTreeThriving()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#10b981]/20 hover:bg-[#10b981]/30 border border-[#34d399]/50 text-[#f8fafc] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5">
               <span id="inspectorVerifyBtnText">💧 I Watered It (+50 XP)</span>
             </button>
-            <button type="button" id="inspectorWaterBtn" onclick="requestSelectedTreeWatering()" class="w-full py-2.5 px-3.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/14 text-[#f5f2eb] font-medium text-[12.5px] btn-press flex items-center justify-center gap-1.5">
+            <button type="button" id="inspectorWaterBtn" onclick="requestSelectedTreeWatering()" class="w-full py-2.5 px-3.5 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/15 text-[#f8fafc] font-medium text-[12.5px] btn-press flex items-center justify-center gap-1.5">
               <span id="inspectorWaterBtnText">🚩 Needs Water (+15 XP)</span>
+            </button>
+            <button type="button" id="inspectorUndoBtn" onclick="resetSelectedTreeToAvailable()" class="hidden w-full py-1.5 text-[11.5px] font-medium text-[#94a399] hover:text-[#f8fafc] underline decoration-white/25 underline-offset-4 transition-colors">
+              Undo / Mark as dry
             </button>
           </div>
         </div>
@@ -1099,6 +1102,7 @@
       claimed: true,
       verifiedIds: [],
       waterRequestedIds: [],
+      availableOverrideIds: [],
       rewardedWaterIds: [],
       rewardedAlertIds: [],
       xp: 390,
@@ -1119,6 +1123,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed };
+          if (!Array.isArray(state.availableOverrideIds)) {
+            state.availableOverrideIds = [];
+          }
           if (!Array.isArray(parsed.rewardedWaterIds)) {
             state.rewardedWaterIds = [...(state.verifiedIds || [])];
           }
@@ -1252,6 +1259,7 @@
     function getTreeMarkerMeta(tree) {
       const isVerified = state.verifiedIds.includes(tree.id) || Boolean(tree.verified);
       const isWaterRequested = state.waterRequestedIds.includes(tree.id);
+      const isAvailableOverride = state.availableOverrideIds.includes(tree.id);
       const statusText = (tree.status || '').toLowerCase();
       const hasDroughtAlert = /heatwave|monitor moisture|needs water|drought alert/.test(statusText);
       const isNaturallyThriving = /\bthriving\b/.test(statusText);
@@ -1276,6 +1284,17 @@
           barColor: '#10b981',
           badgeBg: 'rgba(45, 212, 191, 0.16)',
           badgeBorder: 'rgba(52, 211, 153, 0.45)'
+        };
+      }
+      if (isAvailableOverride) {
+        return {
+          key: 'available',
+          label: 'Available · 50%',
+          waterPct: 50,
+          color: '#38bdf8',
+          barColor: '#38bdf8',
+          badgeBg: 'rgba(56, 189, 248, 0.14)',
+          badgeBorder: 'rgba(56, 189, 248, 0.35)'
         };
       }
       if (hasDroughtAlert) {
@@ -1565,22 +1584,27 @@
 
       const verifyBtn = document.getElementById('inspectorVerifyBtn');
       const verifyBtnText = document.getElementById('inspectorVerifyBtnText');
-      if (isThriving && state.verifiedIds.includes(tree.id)) {
-        verifyBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#10b981] text-[#05120c] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,185,129,0.34)]';
-        verifyBtnText.textContent = '💧 Watered · 100% Full';
-      } else {
-        verifyBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#2dd4bf]/16 hover:bg-[#2dd4bf]/24 border border-[#34d399]/50 text-[#f5f2eb] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5';
-        verifyBtnText.textContent = rewardedWater ? '💧 I Watered It' : '💧 I Watered It (+50 XP)';
-      }
-
       const waterBtn = document.getElementById('inspectorWaterBtn');
       const waterBtnText = document.getElementById('inspectorWaterBtnText');
-      if (isAlert && state.waterRequestedIds.includes(tree.id)) {
-        waterBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#d97706]/24 border border-[#fbbf24]/55 text-[#fde68a] font-semibold text-[12.5px] btn-press flex items-center justify-center gap-1.5';
-        waterBtnText.textContent = '🚩 Flagged · Needs Water';
+      const undoBtn = document.getElementById('inspectorUndoBtn');
+
+      if (isThriving) {
+        verifyBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#10b981] text-[#05120c] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(16,185,129,0.34)]';
+        verifyBtnText.textContent = '💧 Watered · 100% Full';
+        waterBtn.classList.add('hidden');
+        waterBtn.classList.remove('flex');
+        undoBtn.classList.remove('hidden');
       } else {
-        waterBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/14 text-[#f5f2eb] font-medium text-[12.5px] btn-press flex items-center justify-center gap-1.5';
-        waterBtnText.textContent = rewardedAlert ? '🚩 Needs Water' : '🚩 Needs Water (+15 XP)';
+        verifyBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#10b981]/20 hover:bg-[#10b981]/30 border border-[#34d399]/50 text-[#f8fafc] font-semibold text-[13px] btn-press flex items-center justify-center gap-1.5';
+        verifyBtnText.textContent = rewardedWater ? '💧 I Watered It' : '💧 I Watered It (+50 XP)';
+        undoBtn.classList.add('hidden');
+        if (isAlert && state.waterRequestedIds.includes(tree.id)) {
+          waterBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-[#d97706]/25 border border-[#fbbf24]/55 text-[#fde68a] font-semibold text-[12.5px] btn-press flex items-center justify-center gap-1.5';
+          waterBtnText.textContent = '🚩 Flagged · Needs Water';
+        } else {
+          waterBtn.className = 'w-full py-2.5 px-3.5 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/15 text-[#f8fafc] font-medium text-[12.5px] btn-press flex items-center justify-center gap-1.5';
+          waterBtnText.textContent = rewardedAlert ? '🚩 Needs Water' : '🚩 Needs Water (+15 XP)';
+        }
       }
     }
 
@@ -1875,14 +1899,13 @@
       const tree = trees.find(t => t.id === treeId);
       if (!tree) return;
 
-      const wasAlert = state.waterRequestedIds.includes(tree.id) || getTreeMarkerMeta(tree).key === 'alert';
-      const alreadyThriving = state.verifiedIds.includes(tree.id) && !state.waterRequestedIds.includes(tree.id);
-      if (alreadyThriving) {
+      if (getTreeMarkerMeta(tree).key === 'thriving') {
         showToast(`${tree.name} is already 100% hydrated!`);
         return;
       }
 
       state.waterRequestedIds = state.waterRequestedIds.filter(id => id !== tree.id);
+      state.availableOverrideIds = state.availableOverrideIds.filter(id => id !== tree.id);
       if (!state.verifiedIds.includes(tree.id)) {
         state.verifiedIds.push(tree.id);
       }
@@ -1922,6 +1945,7 @@
       }
 
       state.verifiedIds = state.verifiedIds.filter(id => id !== tree.id);
+      state.availableOverrideIds = state.availableOverrideIds.filter(id => id !== tree.id);
       state.waterRequestedIds.push(tree.id);
 
       if (!state.rewardedAlertIds.includes(tree.id)) {
@@ -1948,12 +1972,41 @@
       }
     }
 
+    // Low-emphasis "Undo / Mark as dry" -> sets tree back to available (50%) without awarding XP
+    function resetTreeToAvailable(treeId) {
+      const tree = trees.find(t => t.id === treeId);
+      if (!tree) return;
+
+      state.verifiedIds = state.verifiedIds.filter(id => id !== tree.id);
+      state.waterRequestedIds = state.waterRequestedIds.filter(id => id !== tree.id);
+      if (!state.availableOverrideIds.includes(tree.id)) {
+        state.availableOverrideIds.push(tree.id);
+      }
+
+      saveState();
+      showToast(`${tree.name} reset to 50% · Available`);
+
+      // Update marker in-place so the 3D water fill smoothly drops from 100% to 50%
+      if (updateMarkerVisualInPlace(tree.id)) {
+        renderSquadLines(new Set(markerByTreeId.keys()));
+        updateFilterChipsUI();
+        renderTreeInspector(false);
+        updateDashboardUI();
+      } else {
+        renderMapData();
+      }
+    }
+
     function confirmSelectedTreeThriving() {
       if (selectedTreeId) confirmTreeThriving(selectedTreeId);
     }
 
     function requestSelectedTreeWatering() {
       if (selectedTreeId) requestTreeWatering(selectedTreeId);
+    }
+
+    function resetSelectedTreeToAvailable() {
+      if (selectedTreeId) resetTreeToAvailable(selectedTreeId);
     }
 
     function confirmThriving() {
